@@ -36,7 +36,7 @@ ul{list-style:none;padding:0;margin:.3rem 0}
 li{background:var(--card);margin:.3rem 0;border-radius:8px}
 li.fertig{background:var(--ok);color:#fff}
 #appname{margin:-.4rem 0 .2rem;text-align:center;font-weight:800;font-size:1.6rem;letter-spacing:.35em;text-transform:uppercase}
-#modi{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.6rem 0}
+#modi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin:.6rem 0}
 body.fahren #rahmen{height:12rem}
 .stop{padding:.7rem}
 .stop.naechster{border:3px solid var(--ort)}
@@ -47,13 +47,17 @@ button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 li.fertig .aktion{grid-template-columns:1fr}
 li.fertig button{background:none;color:#fff;border-color:#fff}
 .stop small{display:block;font-weight:400}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem;text-align:center;font-size:.78rem;margin-top:.6rem}
+.pkt{width:2.3rem;height:2.3rem;border-radius:50%;display:grid;place-items:center;margin:0 auto .2rem;color:#fff;font-weight:900;font-size:1.2rem;background:var(--err)}
+.pkt.ja{background:var(--ok)}
+.sk{padding:.7rem}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <img id="logo" src="data:image/png;base64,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" alt="Autoteile Bülach AG">
 <div id="appname">Aquila</div>
-<div id="modi"><button id="m-r">Rüsten</button><button id="m-f">Fahren</button></div>
+<div id="modi"><button id="m-r">Rüsten</button><button id="m-f">Fahren</button><button id="m-s">Status</button></div>
 <div id="oben">
   <div id="titel"></div>
   <div id="rahmen" hidden><div id="kamera"></div></div>
@@ -63,10 +67,22 @@ li.fertig button{background:none;color:#fff;border-color:#fff}
 </div>
 <input id="ruester" placeholder="Name oder Kürzel (Rüster / Fahrer)" autocomplete="off">
 
+<details id="einst"><summary>Einstellungen</summary>
+  <input id="s-url" placeholder="Adresse des Statusdienstes" autocomplete="off" autocapitalize="off">
+  <input id="s-code" placeholder="Zugangscode" autocomplete="off" autocapitalize="off">
+</details>
+
 <section id="start">
   <button id="qr">Lieferschein-QR-Code scannen</button>
   <textarea id="text" rows="4" placeholder="Oder mit dem Handscanner hier scannen"></textarea>
   <button id="laden" class="zweit">Text laden</button>
+</section>
+
+<section id="status" hidden>
+  <input id="s-suche" type="search" placeholder="Kunde oder Lieferschein suchen" autocomplete="off">
+  <button id="s-neu">Aktualisieren</button>
+  <button id="s-erf" class="zweit">Lieferschein erfassen (Kamera)</button>
+  <ul id="s-liste"></ul>
 </section>
 
 <section id="fahrt" hidden>
@@ -76,9 +92,7 @@ li.fertig button{background:none;color:#fff;border-color:#fff}
   <button id="f-add" class="zweit">Lieferschein hinzufügen</button>
   <button id="f-mail" class="zweit">Tagesmeldung ans Büro</button>
   <button id="f-neu" class="zweit">Tour löschen</button>
-  <details><summary>Einstellungen</summary>
-    <input id="f-key" placeholder="OpenRouteService-Schlüssel" autocomplete="off" autocapitalize="off">
-  </details>
+  <p><small>Routen: OSRM-Testserver, Kartendaten © OpenStreetMap-Mitwirkende, Adressen: swisstopo</small></p>
 </section>
 
 <section id="liste" hidden>
@@ -130,16 +144,17 @@ function zeile(p) {
   return z;
 }
 function zeigen() {
-  const f = modus === 'fahren', a = !!auftrag && !f;
+  const f = modus === 'fahren', st = modus === 'status', a = !!auftrag && !f && !st;
   document.body.classList.toggle('arbeit', a);
-  $('logo').hidden = $('start').hidden = $('appname').hidden = a || f;
-  $('fahrt').hidden = !f; $('modi').hidden = a;
-  document.body.classList.toggle('fahren', f);
-  $('m-r').className = f ? 'zweit' : ''; $('m-f').className = f ? '' : 'zweit';
+  $('logo').hidden = $('start').hidden = $('appname').hidden = a || f || st;
+  $('fahrt').hidden = !f; $('status').hidden = !st; $('modi').hidden = a;
+  document.body.classList.toggle('fahren', f || st);
+  $('m-r').className = modus === 'ruesten' ? '' : 'zweit'; $('m-f').className = f ? '' : 'zweit'; $('m-s').className = st ? '' : 'zweit';
   $('liste').hidden = $('kopf').hidden = !a;
   $('titel').textContent = a ? [auftrag.nr, auftrag.kunde].filter(Boolean).join(', ') : '';
   $('info').replaceChildren();
   if (f) { fahrtZeigen(); return; }
+  if (st) { statusZeigen(); return; }
   if (!a) return;
   const sortiert = [...auftrag.pos].sort((x, y) =>
     (x.ist >= x.soll) - (y.ist >= y.soll) || x.ort.localeCompare(y.ort, 'de', {numeric: true}));
@@ -208,18 +223,18 @@ function kameraAus() {
 }
 function kameraAn() {
   kette = kette.then(async () => {
-    if (scanner || (modus !== 'fahren' && auftrag && auftrag.status)) return;
+    if (scanner || (modus === 'ruesten' && auftrag && auftrag.status)) return;
     try {
       $('rahmen').hidden = false;
       const s = new Html5Qrcode('kamera');
-      const hoch = modus === 'fahren' ? 170 : (auftrag ? 130 : 220);
+      const hoch = modus !== 'ruesten' ? 170 : (auftrag ? 130 : 220);
       await s.start({facingMode: 'environment'}, {
         fps: 10,
         qrbox: (w, h) => ({width: Math.floor(Math.min(w * .9, 340)), height: Math.floor(Math.min(h * .9, hoch))})
       }, t => {
         if (!bereit) return;
         scharf(false);
-        if (modus === 'fahren') fahrerScan(t); else if (auftrag) pruefe(t); else laden(t);
+        if (modus === 'fahren') fahrerScan(t); else if (modus === 'status') erfassen(t); else if (auftrag) pruefe(t); else laden(t);
       });
       scanner = s;
       $('go').hidden = false;
@@ -258,6 +273,7 @@ $('ende').onclick = () => {
   auftrag.status = fehlt ? 'Teillieferung' : 'Komplett';
   auftrag.ruester = ruester;
   auftrag.zeit = new Date().toLocaleString('de-CH');
+  senden({nr: auftrag.nr, kunde: auftrag.kunde, stage: 'geruestet', an: true, teil: fehlt > 0, name: ruester});
   speichern(); zeigen(); melde('Abgeschlossen: ' + auftrag.status, true);
 };
 $('mail').onclick = () => {
@@ -279,16 +295,19 @@ function modusSetzen(m) {
   $('karte').hidden = true;
   kameraAus();
   zeigen();
-  if (m === 'fahren' ? !kameraZu : (auftrag && !auftrag.status)) kameraAn();
+  if (m === 'fahren' ? !kameraZu : (m === 'ruesten' && auftrag && !auftrag.status)) kameraAn();
+  if (m === 'status') statusLaden();
 }
 $('m-r').onclick = () => modusSetzen('ruesten');
 $('m-f').onclick = () => modusSetzen('fahren');
+$('m-s').onclick = () => modusSetzen('status');
 function fahrerScan(text) {
   const zeilen = text.split(/\r?\n/).map(z => z.trim()).filter(Boolean);
   const [nr = '', kunde = '', strasse = '', plz = '', ort = ''] = (zeilen[0] || '').split(';').map(t => t.trim());
   if (!nr || !strasse || !ort) return melde('Keine Adresse im QR-Code.', false);
   if (tour.some(x => x.nr === nr)) return melde(nr + ' ist schon in der Tour.', false);
   tour.push({nr, kunde, strasse, plz, ort, status: 'offen'});
+  senden({nr, kunde, stage: 'verladen', an: true});
   tourSpeichern(); zeigen();
   melde(nr + ' ' + kunde + ' hinzugefügt (' + tour.length + ')', true);
 }
@@ -310,7 +329,7 @@ function fahrtZeigen() {
     k.append(sm);
     const z = document.createElement('div'); z.className = 'aktion';
     if (x.status === 'fertig') {
-      z.append(knopf('Rückgängig', 'zweit', () => { x.status = 'offen'; delete x.zeit; tourSpeichern(); zeigen(); }));
+      z.append(knopf('Rückgängig', 'zweit', () => { x.status = 'offen'; delete x.zeit; senden({nr: x.nr, kunde: x.kunde, stage: 'ausgeliefert', an: false}); tourSpeichern(); zeigen(); }));
     } else {
       const n = document.createElement('a');
       n.className = 'knopf'; n.textContent = 'Navigation'; n.target = '_blank'; n.rel = 'noopener';
@@ -318,6 +337,7 @@ function fahrtZeigen() {
       z.append(n, knopf('Ausgeliefert', 'ok', () => {
         x.status = 'fertig';
         x.zeit = new Date().toLocaleTimeString('de-CH', {hour: '2-digit', minute: '2-digit'});
+        senden({nr: x.nr, kunde: x.kunde, stage: 'ausgeliefert', an: true});
         tourSpeichern(); zeigen(); melde('Ausgeliefert: ' + (x.kunde || x.nr), true);
       }));
     }
@@ -326,51 +346,58 @@ function fahrtZeigen() {
   $('f-calc').hidden = offen.length < 2;
   $('f-mail').hidden = $('f-neu').hidden = !tour.length;
 }
-async function geo(text, key) {
-  const r = await fetch('https://api.openrouteservice.org/geocode/search?api_key=' + encodeURIComponent(key) +
-    '&text=' + encodeURIComponent(text) + '&boundary.country=CH&size=1');
-  if (!r.ok) throw new Error('Adresssuche Fehler ' + r.status);
-  const d = await r.json();
-  return d.features && d.features[0] ? d.features[0].geometry.coordinates : null;
+let firmaKoord = null;
+async function geo(text) {
+  // Adresssuche von swisstopo: gratis, ohne Konto, nur Schweiz
+  const url = 'https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&limit=1&searchText=' + encodeURIComponent(text);
+  for (const origin of ['&origins=address', '']) {
+    const r = await fetch(url + origin);
+    if (!r.ok) throw new Error('Adresssuche Fehler ' + r.status);
+    const d = await r.json();
+    if (d.results && d.results[0]) return [d.results[0].attrs.lon, d.results[0].attrs.lat];
+  }
+  return null;
 }
 async function tourBerechnen() {
-  const key = $('f-key').value.trim();
-  if (!key) return melde('Bitte unter Einstellungen den Schlüssel eintragen.', false);
   const offen = tour.filter(x => x.status === 'offen');
   $('karte').hidden = false; $('karte').className = 'ok'; $('meldung').textContent = 'Berechne …';
   try {
-    const firma = await geo(FIRMA, key);
-    if (!firma) throw new Error('Firmenadresse nicht gefunden');
+    firmaKoord = firmaKoord || await geo(FIRMA);
+    if (!firmaKoord) throw new Error('Firmenadresse nicht gefunden');
     const ohne = [];
     for (const x of offen) {
       if (x.lon === undefined) {
-        const c = await geo(x.strasse + ', ' + x.plz + ' ' + x.ort, key);
+        const c = await geo(x.strasse + ', ' + x.plz + ' ' + x.ort);
         if (c) { x.lon = c[0]; x.lat = c[1]; }
       }
       if (x.lon === undefined) ohne.push(x);
     }
     const ok = offen.filter(x => !ohne.includes(x));
-    const antwort = await fetch('https://api.openrouteservice.org/optimization', {
-      method: 'POST',
-      headers: {'Authorization': key, 'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        jobs: ok.map((x, i) => ({id: i + 1, location: [x.lon, x.lat]})),
-        vehicles: [{id: 1, profile: 'driving-car', start: firma, end: firma}]
-      })
-    });
-    if (!antwort.ok) throw new Error('Dienst antwortet mit Fehler ' + antwort.status);
-    const d = await antwort.json();
-    const reihe = d.routes[0].steps.filter(st => st.type === 'job').map(st => ok[st.id - 1]);
+    if (ok.length < 2) return melde('Mindestens 2 Stopps mit gefundener Adresse nötig.', false);
+    let reihe;
+    try {
+      // OSRM-Testserver: nur für Tests, nicht für den Dauerbetrieb
+      const pkt = [firmaKoord, ...ok.map(x => [x.lon, x.lat])];
+      const antwort = await fetch('https://router.project-osrm.org/trip/v1/driving/' +
+        pkt.map(q => q[0] + ',' + q[1]).join(';') + '?roundtrip=true&overview=false');
+      if (!antwort.ok) throw new Error(antwort.status);
+      const d = await antwort.json();
+      if (d.code !== 'Ok') throw new Error(d.code);
+      const abfolge = d.waypoints.map((w, i) => [w.waypoint_index, i]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+      const start = abfolge.indexOf(0);
+      reihe = [...abfolge.slice(start), ...abfolge.slice(0, start)].slice(1).map(i => ok[i - 1]);
+    } catch (e) {
+      return melde('Strassenberechnung nicht erreichbar. Bitte später nochmals versuchen.', false);
+    }
     tour = [...reihe, ...ohne, ...tour.filter(x => x.status !== 'offen')];
     tourSpeichern(); zeigen();
-    melde(ohne.length ? 'Tour berechnet. Adresse nicht gefunden: ' + ohne.map(x => x.kunde || x.nr).join(', ') : 'Tour berechnet', !ohne.length);
+    melde(ohne.length ? 'Adresse nicht gefunden: ' + ohne.map(x => x.kunde || x.nr).join(', ') : 'Tour berechnet (Strassen)', !ohne.length);
   } catch (e) {
     melde('Berechnung nicht möglich: ' + e.message, false);
   }
 }
 $('f-calc').onclick = tourBerechnen;
 $('f-add').onclick = () => { fahrerScan($('f-text').value); $('f-text').value = ''; };
-$('f-key').oninput = e => { try { localStorage.setItem('orskey', e.target.value.trim()); } catch (x) {} };
 $('f-neu').onclick = () => {
   if (tour.some(x => x.status === 'offen') && !confirm('Es sind noch Stopps offen. Tour wirklich löschen?')) return;
   tour = []; tourSpeichern(); $('karte').hidden = true; zeigen();
@@ -382,13 +409,102 @@ $('f-mail').onclick = () => {
   location.href = 'mailto:' + BUERO_MAIL + '?subject=' + encodeURIComponent('Tour ' + new Date().toLocaleDateString('de-CH') + (name ? ' ' + name : '')) +
     '&body=' + encodeURIComponent(['Ausgeliefert:', ...(fertig.length ? fertig : ['-']), '', 'Noch offen:', ...(offen.length ? offen : ['-'])].join('\n'));
 };
+
+// ---------- Statusdienst ----------
+let queue = [], sendet = false;
+const sUrl = () => $('s-url').value.trim();
+function qSpeichern() { try { localStorage.setItem('queue', JSON.stringify(queue)); } catch (e) {} }
+function senden(ev) {
+  ev.zeit = Date.now(); ev.name = ev.name || $('ruester').value.trim();
+  queue.push(ev); qSpeichern(); return flush();
+}
+async function flush() {
+  if (!sUrl() || sendet) return;
+  sendet = true;
+  try {
+    while (queue.length) {
+      const r = await fetch(sUrl(), {method: 'POST', headers: {'Content-Type': 'text/plain'},
+        body: JSON.stringify({...queue[0], code: $('s-code').value.trim()})});
+      const d = await r.json();
+      if (!d.ok) { if (d.fehler === 'Zugangscode') melde('Falscher Zugangscode.', false); break; }
+      queue.shift(); qSpeichern();
+    }
+  } catch (e) {} finally { sendet = false; }
+}
+let stand = [];
+async function statusLaden() {
+  if (!sUrl()) return melde('Bitte unter Einstellungen die Adresse des Statusdienstes eintragen.', false);
+  await flush();
+  try {
+    const r = await fetch(sUrl() + (sUrl().includes('?') ? '&' : '?') + 'code=' + encodeURIComponent($('s-code').value.trim()));
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.fehler || 'Fehler');
+    stand = d.zeilen.map(z => ({nr: String(z[0]), kunde: z[1], t: [z[2], z[3], z[4], z[5]], teil: z[6], aend: z[7], name: z[8]}));
+    statusZeigen();
+  } catch (e) { melde('Status nicht abrufbar: ' + e.message, false); }
+}
+function zeitText(v) {
+  if (!v) return '';
+  const t = new Date(v);
+  return t.toDateString() === new Date().toDateString()
+    ? t.toLocaleTimeString('de-CH', {hour: '2-digit', minute: '2-digit'})
+    : t.toLocaleDateString('de-CH', {day: '2-digit', month: '2-digit'});
+}
+function statusZeigen() {
+  const warten = queue.length ? ', ' + queue.length + ' Meldung(en) warten auf Netz' : '';
+  $('titel').textContent = 'Status der Aufträge' + warten;
+  const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const q = norm($('s-suche').value.trim());
+  const treffer = stand.filter(o => !q || norm(o.kunde + ' ' + o.nr + ' ' + o.name).includes(q));
+  if (q) $('titel').textContent = treffer.length + ' Treffer für «' + $('s-suche').value.trim() + '»';
+  const sortiert = [...treffer].sort((a, b) => (!a.t[3] ? 0 : 1) - (!b.t[3] ? 0 : 1) || new Date(b.aend) - new Date(a.aend));
+  const namen = ['Bestellungseingang', 'Gerüstet', 'Im Lieferwagen', 'Ausgeliefert'];
+  if (!sortiert.length) {
+    const leer = document.createElement('li'); leer.className = 'sk';
+    leer.textContent = q ? 'Keine Treffer.' : 'Noch keine Aufträge.';
+    return $('s-liste').replaceChildren(leer);
+  }
+  $('s-liste').replaceChildren(...sortiert.map(o => {
+    const li = document.createElement('li'); li.className = 'sk';
+    const k = document.createElement('div'); k.className = 'art';
+    k.textContent = (o.kunde || o.nr);
+    const sm = document.createElement('small'); sm.textContent = o.nr + (o.name ? ', ' + o.name : ''); k.append(sm);
+    const g = document.createElement('div'); g.className = 'stat';
+    o.t.forEach((v, i) => {
+      const c = document.createElement('div');
+      const p = document.createElement('div'); p.className = 'pkt' + (v ? ' ja' : ''); p.textContent = v ? '✓' : '✕';
+      const n = document.createElement('div'); n.textContent = namen[i] + (i === 1 && o.teil ? ' (Teil)' : '');
+      const z = document.createElement('div'); z.textContent = zeitText(v) || '–';
+      c.append(p, n, z); g.append(c);
+    });
+    li.append(k, g); return li;
+  }));
+}
+function erfassen(text) {
+  const [nr = '', kunde = ''] = (text.split(/\r?\n/)[0] || '').split(';').map(t => t.trim());
+  if (!nr) return melde('Kein Lieferschein erkannt.', false);
+  melde(nr + ' erfasst', true);
+  senden({nr, kunde, stage: 'eingang', an: true}).then(statusLaden);
+}
+$('s-neu').onclick = statusLaden;
+$('s-suche').oninput = statusZeigen;
+$('s-erf').onclick = () => kameraAn();
+$('s-url').oninput = $('s-code').oninput = () => {
+  try { localStorage.setItem('sdurl', sUrl()); localStorage.setItem('sdcode', $('s-code').value.trim()); } catch (e) {}
+  flush();
+};
+setInterval(() => { flush(); if (modus === 'status') statusLaden(); }, 30000);
+addEventListener('online', flush);
 try {
-  modus = localStorage.getItem('modus') === 'fahren' ? 'fahren' : 'ruesten';
+  const m = localStorage.getItem('modus');
+  modus = m === 'fahren' || m === 'status' ? m : 'ruesten';
+  $('s-url').value = localStorage.getItem('sdurl') || ''; $('s-code').value = localStorage.getItem('sdcode') || '';
+  queue = JSON.parse(localStorage.getItem('queue')) || [];
   tour = JSON.parse(localStorage.getItem('tour')) || [];
-  $('f-key').value = localStorage.getItem('orskey') || '';
 } catch (e) {}
 zeigen();
-if (modus === 'fahren' ? !kameraZu : auftrag) kameraAn();
+if (modus === 'fahren' ? !kameraZu : modus === 'ruesten' && auftrag) kameraAn();
+if (modus === 'status') statusLaden();
 </script>
 </body>
 </html>
