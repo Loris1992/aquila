@@ -301,15 +301,24 @@ function modusSetzen(m) {
 $('m-r').onclick = () => modusSetzen('ruesten');
 $('m-f').onclick = () => modusSetzen('fahren');
 $('m-s').onclick = () => modusSetzen('status');
-function fahrerScan(text) {
+async function fahrerScan(text) {
   const zeilen = text.split(/\r?\n/).map(z => z.trim()).filter(Boolean);
   const [nr = '', kunde = '', strasse = '', plz = '', ort = ''] = (zeilen[0] || '').split(';').map(t => t.trim());
   if (!nr || !strasse || !ort) return melde('Keine Adresse im QR-Code.', false);
   if (tour.some(x => x.nr === nr)) return melde(nr + ' ist schon in der Tour.', false);
+  let teil = false;
+  if (sUrl()) {
+    // Verladen nur, wenn der Auftrag gerüstet ist
+    let z;
+    try { z = await statusHolen(nr); } catch (e) { return melde('Status nicht prüfbar. Netz prüfen und nochmals scannen.', false); }
+    if (!z || !z.t[1]) return melde(nr + ' ist noch nicht gerüstet.', false);
+    teil = !!z.teil;
+    if (tour.some(x => x.nr === nr)) return;
+  }
   tour.push({nr, kunde, strasse, plz, ort, status: 'offen'});
   senden({nr, kunde, stage: 'verladen', an: true});
   tourSpeichern(); zeigen();
-  melde(nr + ' ' + kunde + ' hinzugefügt (' + tour.length + ')', true);
+  melde(nr + ' ' + kunde + ' hinzugefügt (' + tour.length + ')' + (teil ? ', Teillieferung!' : ''), true);
 }
 function knopf(text, klasse, fn) {
   const b = document.createElement('button');
@@ -442,6 +451,14 @@ async function statusLaden() {
     stand = d.zeilen.map(z => ({nr: String(z[0]), kunde: z[1], t: [z[2], z[3], z[4], z[5]], teil: z[6], aend: z[7], name: z[8]}));
     statusZeigen();
   } catch (e) { melde('Status nicht abrufbar: ' + e.message, false); }
+}
+async function statusHolen(nr) {
+  await flush();
+  const r = await fetch(sUrl() + (sUrl().includes('?') ? '&' : '?') + 'code=' + encodeURIComponent($('s-code').value.trim()));
+  const d = await r.json();
+  if (!d.ok) throw new Error(d.fehler || 'Fehler');
+  const z = d.zeilen.find(x => String(x[0]) === nr);
+  return z && {t: [z[2], z[3], z[4], z[5]], teil: z[6]};
 }
 function zeitText(v) {
   if (!v) return '';
