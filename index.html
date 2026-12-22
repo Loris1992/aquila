@@ -51,6 +51,15 @@ li.fertig button{background:none;color:#fff;border-color:#fff}
 .pkt{width:2.3rem;height:2.3rem;border-radius:50%;display:grid;place-items:center;margin:0 auto .2rem;color:#fff;font-weight:900;font-size:1.2rem;background:var(--err)}
 .pkt.ja{background:var(--ok)}
 .sk{padding:.7rem}
+.fz{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin:.3rem 0}
+.fzb{margin:0;padding:.7rem 0;border:0;color:#fff;font-size:1.2rem;font-weight:800}
+.fzb.sel{outline:4px solid var(--ink);outline-offset:2px}
+.tagz{display:grid;grid-template-columns:3.5rem 1fr 3.5rem;gap:.4rem;align-items:center}
+.tagz button,.tagz input{margin:.2rem 0}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.kz{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem}
+.badge{color:#fff;font-weight:800;padding:.2rem .7rem;border-radius:999px;white-space:nowrap}
+.stat small{display:block;font-size:.7rem}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -80,12 +89,15 @@ li.fertig button{background:none;color:#fff;border-color:#fff}
 
 <section id="status" hidden>
   <input id="s-suche" type="search" placeholder="Kunde oder Lieferschein suchen" autocomplete="off">
+  <div class="tagz"><button id="s-zu" class="zweit">◀</button><input id="s-tag" type="date"><button id="s-vor" class="zweit">▶</button></div>
+  <div class="zwei"><button id="s-heute" class="zweit">Heute</button><button id="s-offen" class="zweit">Offene aller Tage</button></div>
   <button id="s-neu">Aktualisieren</button>
   <button id="s-erf" class="zweit">Lieferschein erfassen (Kamera)</button>
   <ul id="s-liste"></ul>
 </section>
 
 <section id="fahrt" hidden>
+  <div id="fz" class="fz"></div>
   <ul id="stops"></ul>
   <button id="f-calc">Beste Tour berechnen</button>
   <textarea id="f-text" rows="3" placeholder="Handscanner: Lieferschein-QR hier scannen"></textarea>
@@ -288,6 +300,17 @@ $('neu').onclick = () => {
   $('text').value = ''; $('karte').hidden = true; zeigen();
 };
 // ---------- Fahrer-Modus ----------
+const FZ_FARBEN = ['#1d6fd1', '#d9730d', '#8e44ad', '#00897b', '#c2185b', '#6d4c41'];
+let fahrzeug = '';
+function fzZeigen() {
+  $('fz').replaceChildren(...[1, 2, 3, 4, 5, 6].map(n => {
+    const b = document.createElement('button');
+    b.textContent = n; b.style.background = FZ_FARBEN[n - 1];
+    b.className = 'fzb' + (String(n) === fahrzeug ? ' sel' : '');
+    b.onclick = () => { fahrzeug = String(n); try { localStorage.setItem('fz', fahrzeug); } catch (e) {} zeigen(); };
+    return b;
+  }));
+}
 function tourSpeichern() { try { localStorage.setItem('tour', JSON.stringify(tour)); } catch (e) {} }
 function modusSetzen(m) {
   modus = m;
@@ -306,6 +329,7 @@ async function fahrerScan(text) {
   const [nr = '', kunde = '', strasse = '', plz = '', ort = ''] = (zeilen[0] || '').split(';').map(t => t.trim());
   if (!nr || !strasse || !ort) return melde('Keine Adresse im QR-Code.', false);
   if (tour.some(x => x.nr === nr)) return melde(nr + ' ist schon in der Tour.', false);
+  if (!fahrzeug) return melde('Bitte zuerst oben das Fahrzeug wählen.', false);
   let teil = false;
   if (sUrl()) {
     // Verladen nur, wenn der Auftrag gerüstet ist
@@ -316,7 +340,7 @@ async function fahrerScan(text) {
     if (tour.some(x => x.nr === nr)) return;
   }
   tour.push({nr, kunde, strasse, plz, ort, status: 'offen'});
-  senden({nr, kunde, stage: 'verladen', an: true});
+  senden({nr, kunde, stage: 'verladen', an: true, fahrzeug});
   tourSpeichern(); zeigen();
   melde(nr + ' ' + kunde + ' hinzugefügt (' + tour.length + ')' + (teil ? ', Teillieferung!' : ''), true);
 }
@@ -327,7 +351,8 @@ function knopf(text, klasse, fn) {
 function fahrtZeigen() {
   const offen = tour.filter(x => x.status === 'offen');
   const fertig = tour.length - offen.length;
-  $('titel').textContent = tour.length ? 'Tour: ' + fertig + ' von ' + tour.length + ' ausgeliefert' : 'Tour: noch leer';
+  fzZeigen();
+  $('titel').textContent = (fahrzeug ? 'Fahrzeug ' + fahrzeug + ': ' : 'Fahrzeug wählen! ') + (tour.length ? 'Tour ' + fertig + ' von ' + tour.length + ' ausgeliefert' : 'Tour noch leer');
   $('stops').replaceChildren(...[...offen, ...tour.filter(x => x.status !== 'offen')].map(x => {
     const li = document.createElement('li');
     li.className = 'stop' + (x.status === 'fertig' ? ' fertig' : x === offen[0] ? ' naechster' : '');
@@ -345,7 +370,7 @@ function fahrtZeigen() {
       n.href = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(x.strasse + ', ' + x.plz + ' ' + x.ort);
       z.append(n, knopf('Ausgeliefert', 'ok', () => {
         x.status = 'fertig';
-        x.zeit = new Date().toLocaleTimeString('de-CH', {hour: '2-digit', minute: '2-digit'});
+        x.zeit = new Date().toLocaleString('de-CH', {dateStyle: 'short', timeStyle: 'short'});
         senden({nr: x.nr, kunde: x.kunde, stage: 'ausgeliefert', an: true});
         tourSpeichern(); zeigen(); melde('Ausgeliefert: ' + (x.kunde || x.nr), true);
       }));
@@ -435,66 +460,96 @@ async function flush() {
       const r = await fetch(sUrl(), {method: 'POST', headers: {'Content-Type': 'text/plain'},
         body: JSON.stringify({...queue[0], code: $('s-code').value.trim()})});
       const d = await r.json();
-      if (!d.ok) { if (d.fehler === 'Zugangscode') melde('Falscher Zugangscode.', false); break; }
+      if (!d.ok) {
+        if (d.fehler === 'Reihenfolge') {
+          melde(queue[0].nr + ': Der vorherige Schritt fehlt noch.', false);
+          queue.shift(); qSpeichern(); continue;
+        }
+        if (d.fehler === 'Zugangscode') melde('Falscher Zugangscode.', false);
+        break;
+      }
       queue.shift(); qSpeichern();
     }
   } catch (e) {} finally { sendet = false; }
 }
-let stand = [];
+let stand = [], tagAuto = true, nurOffen = false;
+const pad = n => String(n).padStart(2, '0');
+const tagKey = v => { const d = new Date(v); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+let tag = tagKey(Date.now());
+async function lesen() {
+  const r = await fetch(sUrl());
+  const d = await r.json();
+  if (!d.ok) throw new Error(d.fehler || 'Fehler');
+  return d.zeilen;
+}
 async function statusLaden() {
   if (!sUrl()) return melde('Bitte unter Einstellungen die Adresse des Statusdienstes eintragen.', false);
   await flush();
   try {
-    const r = await fetch(sUrl() + (sUrl().includes('?') ? '&' : '?') + 'code=' + encodeURIComponent($('s-code').value.trim()));
-    const d = await r.json();
-    if (!d.ok) throw new Error(d.fehler || 'Fehler');
-    stand = d.zeilen.map(z => ({nr: String(z[0]), kunde: z[1], t: [z[2], z[3], z[4], z[5]], teil: z[6], aend: z[7], name: z[8]}));
+    stand = (await lesen()).map(z => ({nr: String(z[0]), kunde: z[1], t: [z[2], z[3], z[4], z[5]], teil: z[6], aend: z[7], name: z[8], fz: String(z[9] || '')}));
     statusZeigen();
   } catch (e) { melde('Status nicht abrufbar: ' + e.message, false); }
 }
 async function statusHolen(nr) {
   await flush();
-  const r = await fetch(sUrl() + (sUrl().includes('?') ? '&' : '?') + 'code=' + encodeURIComponent($('s-code').value.trim()));
-  const d = await r.json();
-  if (!d.ok) throw new Error(d.fehler || 'Fehler');
-  const z = d.zeilen.find(x => String(x[0]) === nr);
+  const z = (await lesen()).find(x => String(x[0]) === nr);
   return z && {t: [z[2], z[3], z[4], z[5]], teil: z[6]};
 }
-function zeitText(v) {
-  if (!v) return '';
-  const t = new Date(v);
-  return t.toDateString() === new Date().toDateString()
-    ? t.toLocaleTimeString('de-CH', {hour: '2-digit', minute: '2-digit'})
-    : t.toLocaleDateString('de-CH', {day: '2-digit', month: '2-digit'});
+function datumZeit(v) {
+  const d = new Date(v);
+  return [d.toLocaleDateString('de-CH', {day: '2-digit', month: '2-digit', year: 'numeric'}),
+    d.toLocaleTimeString('de-CH', {hour: '2-digit', minute: '2-digit'})];
 }
 function statusZeigen() {
-  const warten = queue.length ? ', ' + queue.length + ' Meldung(en) warten auf Netz' : '';
-  $('titel').textContent = 'Status der Aufträge' + warten;
+  if (tagAuto) tag = tagKey(Date.now());
+  const heute = tagKey(Date.now());
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const q = norm($('s-suche').value.trim());
-  const treffer = stand.filter(o => !q || norm(o.kunde + ' ' + o.nr + ' ' + o.name).includes(q));
-  if (q) $('titel').textContent = treffer.length + ' Treffer für «' + $('s-suche').value.trim() + '»';
-  const sortiert = [...treffer].sort((a, b) => (!a.t[3] ? 0 : 1) - (!b.t[3] ? 0 : 1) || new Date(b.aend) - new Date(a.aend));
-  const namen = ['Bestellungseingang', 'Gerüstet', 'Im Lieferwagen', 'Ausgeliefert'];
-  if (!sortiert.length) {
+  const eingabe = $('s-suche').value.trim(), q = norm(eingabe);
+  const offenAlle = stand.filter(o => !o.t[3]).length;
+  let treffer, kopf;
+  if (q) {
+    treffer = stand.filter(o => norm(o.kunde + ' ' + o.nr + ' ' + o.name).includes(q));
+    kopf = treffer.length + ' Treffer für «' + eingabe + '» (alle Tage)';
+  } else if (nurOffen) {
+    treffer = stand.filter(o => !o.t[3]);
+    kopf = 'Offene Aufträge aller Tage: ' + treffer.length;
+  } else {
+    treffer = stand.filter(o => tagKey(o.t[0]) === tag);
+    kopf = (tag === heute ? 'Heute' : new Date(tag + 'T12:00:00').toLocaleDateString('de-CH', {weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'})) + ': ' + treffer.length + ' Aufträge';
+  }
+  $('titel').textContent = kopf + (queue.length ? ', ' + queue.length + ' Meldung(en) warten auf Netz' : '');
+  $('s-tag').value = tag;
+  $('s-offen').textContent = nurOffen ? 'Zurück zum Tag' : 'Offene aller Tage (' + offenAlle + ')';
+  treffer.sort((a, b) => new Date(b.t[0]) - new Date(a.t[0]));
+  if (!treffer.length) {
     const leer = document.createElement('li'); leer.className = 'sk';
-    leer.textContent = q ? 'Keine Treffer.' : 'Noch keine Aufträge.';
+    leer.textContent = q ? 'Keine Treffer.' : 'Keine Aufträge.';
     return $('s-liste').replaceChildren(leer);
   }
-  $('s-liste').replaceChildren(...sortiert.map(o => {
+  const namen = ['Bestellungseingang', 'Gerüstet', 'Im Lieferwagen', 'Ausgeliefert'];
+  $('s-liste').replaceChildren(...treffer.map(o => {
     const li = document.createElement('li'); li.className = 'sk';
+    const farbe = FZ_FARBEN[Number(o.fz) - 1];
+    if (farbe) li.style.borderLeft = '8px solid ' + farbe;
     const k = document.createElement('div'); k.className = 'art';
-    k.textContent = (o.kunde || o.nr);
+    k.textContent = o.kunde || o.nr;
     const sm = document.createElement('small'); sm.textContent = o.nr + (o.name ? ', ' + o.name : ''); k.append(sm);
+    const kz = document.createElement('div'); kz.className = 'kz'; kz.append(k);
+    if (farbe) {
+      const bd = document.createElement('span'); bd.className = 'badge'; bd.style.background = farbe;
+      bd.textContent = 'Fahrzeug ' + o.fz; kz.append(bd);
+    }
     const g = document.createElement('div'); g.className = 'stat';
     o.t.forEach((v, i) => {
       const c = document.createElement('div');
       const p = document.createElement('div'); p.className = 'pkt' + (v ? ' ja' : ''); p.textContent = v ? '✓' : '✕';
       const n = document.createElement('div'); n.textContent = namen[i] + (i === 1 && o.teil ? ' (Teil)' : '');
-      const z = document.createElement('div'); z.textContent = zeitText(v) || '–';
-      c.append(p, n, z); g.append(c);
+      const z = document.createElement('small');
+      z.textContent = v ? datumZeit(v)[0] : '–';
+      const u = document.createElement('small'); u.textContent = v ? datumZeit(v)[1] : '';
+      c.append(p, n, z, u); g.append(c);
     });
-    li.append(k, g); return li;
+    li.append(kz, g); return li;
   }));
 }
 function erfassen(text) {
@@ -505,6 +560,12 @@ function erfassen(text) {
 }
 $('s-neu').onclick = statusLaden;
 $('s-suche').oninput = statusZeigen;
+$('s-tag').onchange = () => { if ($('s-tag').value) { tag = $('s-tag').value; tagAuto = tag === tagKey(Date.now()); nurOffen = false; statusZeigen(); } };
+const tagVerschieben = n => { const d = new Date(tag + 'T12:00:00'); d.setDate(d.getDate() + n); tag = tagKey(d); tagAuto = tag === tagKey(Date.now()); nurOffen = false; statusZeigen(); };
+$('s-zu').onclick = () => tagVerschieben(-1);
+$('s-vor').onclick = () => tagVerschieben(1);
+$('s-heute').onclick = () => { tagAuto = true; nurOffen = false; $('s-suche').value = ''; statusZeigen(); };
+$('s-offen').onclick = () => { nurOffen = !nurOffen; statusZeigen(); };
 $('s-erf').onclick = () => kameraAn();
 $('s-url').oninput = $('s-code').oninput = () => {
   try { localStorage.setItem('sdurl', sUrl()); localStorage.setItem('sdcode', $('s-code').value.trim()); } catch (e) {}
@@ -518,6 +579,7 @@ try {
   $('s-url').value = localStorage.getItem('sdurl') || ''; $('s-code').value = localStorage.getItem('sdcode') || '';
   queue = JSON.parse(localStorage.getItem('queue')) || [];
   tour = JSON.parse(localStorage.getItem('tour')) || [];
+  fahrzeug = localStorage.getItem('fz') || '';
 } catch (e) {}
 zeigen();
 if (modus === 'fahren' ? !kameraZu : modus === 'ruesten' && auftrag) kameraAn();
