@@ -92,9 +92,7 @@ select{font:inherit;box-sizing:border-box;width:100%;margin:.3rem 0;padding:.8re
   <div class="kopf" id="kopf" hidden><span>Lagerort</span><span>Artikelcode</span><span class="zahl">Anzahl</span></div>
 </div>
 
-<details id="einst"><summary>Einstellungen (einmalig)</summary>
-  <input id="s-url" placeholder="Adresse des Statusdienstes" autocomplete="off" autocapitalize="off">
-</details>
+
 
 <section id="start">
   <button id="qr">Lieferschein-QR-Code scannen</button>
@@ -156,6 +154,7 @@ select{font:inherit;box-sizing:border-box;width:100%;margin:.3rem 0;padding:.8re
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script>
 const BUERO_MAIL = ''; // hier die E-Mail des Büros eintragen
+const DIENST_URL = 'https://script.google.com/macros/s/AKfycbzzmJdmeGVDJFWmWt7lNdBnqzy1DbyLBMoXbrnstROksx953RrgYWuwU-TkDy4eCIBZ/exec'; // HIER die Web-App-Adresse des Statusdienstes eintragen (beginnt mit https://script.google.com/macros/s/ und endet auf /exec)
 const $ = id => document.getElementById(id);
 let auftrag = null, scanner = null, ton = null, bereit = false, aktuell = '', kameraZu = false, kette = Promise.resolve();
 let modus = 'ruesten', tour = [];
@@ -198,7 +197,7 @@ function zeigen() {
   const a = frei && !!auftrag && modus === 'ruesten';
   document.body.classList.toggle('arbeit', a);
   $('logo').hidden = $('appname').hidden = frei && (a || f || st || ko);
-  $('login').hidden = frei; $('ub').hidden = !frei; $('einst').hidden = frei && !ko;
+  $('login').hidden = frei; $('ub').hidden = !frei;
   $('oben').hidden = !frei || ko; $('modi').hidden = !frei || a;
   $('start').hidden = !(frei && modus === 'ruesten' && !auftrag);
   $('fahrt').hidden = !f; $('status').hidden = !st; $('konto').hidden = !ko;
@@ -498,7 +497,7 @@ $('f-mail').onclick = () => {
 
 // ---------- Statusdienst ----------
 let queue = [], sendet = false;
-const sUrl = () => $('s-url').value.trim();
+const sUrl = () => DIENST_URL;
 function qSpeichern() { try { localStorage.setItem('queue', JSON.stringify(queue)); } catch (e) {} }
 async function post(obj) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
@@ -548,7 +547,7 @@ function lokalPruefen(name) {
 }
 async function anmelden() {
   const name = $('l-name').value.trim(), code = $('l-code').value, m = $('l-meld');
-  if (!sUrl()) { m.textContent = 'Bitte unter Einstellungen die Adresse des Statusdienstes eintragen.'; return; }
+  if (!sUrl()) { m.textContent = 'Die App ist noch nicht fertig eingerichtet (Adresse des Statusdienstes fehlt).'; return; }
   if (!name || !code) { m.textContent = 'Bitte Benutzername und Zugangscode eingeben.'; return; }
   m.textContent = 'Anmelden …';
   try {
@@ -563,7 +562,12 @@ async function anmelden() {
     zeigen(); flush();
     if (modus === 'fahren' ? !kameraZu : modus === 'ruesten' && auftrag && !auftrag.status) kameraAn();
     if (modus === 'status') statusLaden();
-  } catch (e) { m.textContent = 'Keine Verbindung zum Statusdienst.'; }
+  } catch (e) {
+    m.textContent = e.name === 'SyntaxError'
+      ? 'Der Statusdienst antwortet nicht richtig. Adresse (muss auf /exec enden) und Bereitstellung prüfen.'
+      : e.name === 'AbortError' ? 'Zeitüberschreitung. Bitte nochmals versuchen.'
+      : 'Keine Verbindung. Internet prüfen und ob die Adresse stimmt und Zugriff «Alle» eingestellt ist.';
+  }
 }
 function abmelden(erzwungen) {
   if (!erzwungen) {
@@ -764,13 +768,11 @@ $('s-vor').onclick = () => tagVerschieben(1);
 $('s-heute').onclick = () => { tagAuto = true; nurOffen = false; $('s-suche').value = ''; statusZeigen(); };
 $('s-offen').onclick = () => { nurOffen = !nurOffen; statusZeigen(); };
 $('s-erf').onclick = () => kameraAn();
-$('s-url').oninput = () => { try { localStorage.setItem('sdurl', sUrl()); } catch (e) {} };
 setInterval(() => { flush(); if (modus === 'status' && benutzer) statusLaden(); }, 30000);
 addEventListener('online', flush);
 try {
   const m = localStorage.getItem('modus');
   modus = m === 'fahren' || m === 'status' ? m : 'ruesten';
-  $('s-url').value = localStorage.getItem('sdurl') || '';
   benutzer = localStorage.getItem('bname') || ''; bcode = localStorage.getItem('bcode') || ''; rolle = localStorage.getItem('brolle') || 'benutzer';
   if (!bcode) benutzer = '';
   queue = JSON.parse(localStorage.getItem('queue')) || [];
