@@ -125,6 +125,7 @@ select{font:inherit;box-sizing:border-box;width:100%;margin:.3rem 0;padding:.8re
   <button id="s-neu">Aktualisieren</button>
   <button id="s-erf" class="zweit">Lieferschein erfassen (Kamera)</button>
   <p><small>Tippe auf ein Symbol, um eine Station von Hand zu setzen oder zurückzunehmen (wird im Protokoll mit deinem Namen festgehalten). So lassen sich auch Direktlieferungen abschliessen.</small></p>
+  <p><small id="s-stand"></small></p>
   <ul id="s-liste"></ul>
 </section>
 
@@ -497,6 +498,7 @@ $('f-mail').onclick = () => {
 
 // ---------- Statusdienst ----------
 let queue = [], sendet = false;
+const POLL_MS = 10000; // Abstand der kleinen Änderungsprüfung im Status in Millisekunden (5000 = alle 5 Sekunden)
 const sUrl = () => DIENST_URL;
 function qSpeichern() { try { localStorage.setItem('queue', JSON.stringify(queue)); } catch (e) {} }
 async function post(obj) {
@@ -629,6 +631,7 @@ $('k-add').onclick = async () => {
   }
 };
 let stand = [], protokoll = [], tagAuto = true, nurOffen = false;
+let standNr = null, letzterVoll = 0, pruefend = false;
 const verlaeufe = new Set();
 const pad = n => String(n).padStart(2, '0');
 const tagKey = v => { const d = new Date(v); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -645,9 +648,21 @@ async function statusLaden() {
   await flush();
   try {
     const d = await lesen(true);
+    standNr = d.stand; letzterVoll = Date.now();
     stand = d.zeilen.map(zuAuftrag); protokoll = d.protokoll || [];
+    $('s-stand').textContent = 'Aktualisiert: ' + new Date().toLocaleTimeString('de-CH');
     statusZeigen();
   } catch (e) { melde('Status nicht abrufbar: ' + e.message, false); }
+}
+// Kleine Anfrage «Gibt es etwas Neues?»: die ganze Liste wird nur bei einer Änderung geladen
+async function pruefenNeu() {
+  if (pruefend || modus !== 'status' || !benutzer || document.hidden) return;
+  pruefend = true;
+  try {
+    const d = await api('neues');
+    if (!d.ok) { if (d.fehler === 'Anmeldung') abmelden(true); return; }
+    if (d.stand !== standNr || Date.now() - letzterVoll > 60000) await statusLaden();
+  } catch (e) {} finally { pruefend = false; }
 }
 async function statusHolen(nr) {
   await flush();
@@ -768,7 +783,9 @@ $('s-vor').onclick = () => tagVerschieben(1);
 $('s-heute').onclick = () => { tagAuto = true; nurOffen = false; $('s-suche').value = ''; statusZeigen(); };
 $('s-offen').onclick = () => { nurOffen = !nurOffen; statusZeigen(); };
 $('s-erf').onclick = () => kameraAn();
-setInterval(() => { flush(); if (modus === 'status' && benutzer) statusLaden(); }, 30000);
+setInterval(flush, 30000);
+setInterval(pruefenNeu, POLL_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { flush(); pruefenNeu(); } });
 addEventListener('online', flush);
 try {
   const m = localStorage.getItem('modus');
