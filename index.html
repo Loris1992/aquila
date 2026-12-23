@@ -48,7 +48,7 @@ li.fertig .aktion{grid-template-columns:1fr}
 li.fertig button{background:none;color:#fff;border-color:#fff}
 .stop small{display:block;font-weight:400}
 .stat{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem;text-align:center;font-size:.78rem;margin-top:.6rem}
-.pkt{width:2.3rem;height:2.3rem;border-radius:50%;display:grid;place-items:center;margin:0 auto .2rem;color:#fff;font-weight:900;font-size:1.2rem;background:var(--err)}
+.pkt{border:0;padding:0;font:inherit;font-weight:900;font-size:1.2rem;width:2.3rem;height:2.3rem;border-radius:50%;display:grid;place-items:center;margin:0 auto .2rem;color:#fff;font-weight:900;font-size:1.2rem;background:var(--err)}
 .pkt.ja{background:var(--ok)}
 .sk{padding:.7rem}
 .fz{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin:.3rem 0}
@@ -60,12 +60,29 @@ li.fertig button{background:none;color:#fff;border-color:#fff}
 .kz{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem}
 .badge{color:#fff;font-weight:800;padding:.2rem .7rem;border-radius:999px;white-space:nowrap}
 .stat small{display:block;font-size:.7rem}
+select{font:inherit;box-sizing:border-box;width:100%;margin:.3rem 0;padding:.8rem;border-radius:8px;background:var(--card);color:var(--ink);border:2px solid var(--mut)}
+#ub{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:.5rem 0}
+#ub button{width:auto;margin:0;padding:.4rem 1rem}
+#l-meld,#k-meld{min-height:1.4rem;font-weight:700;color:var(--err)}
+.wer{font-size:.66rem;overflow-wrap:anywhere}
+.man{background:var(--ort);color:#111;border-radius:3px;padding:0 .2rem}
+.inarb{margin-top:.4rem;font-weight:700;color:var(--ink);background:var(--ort);color:#111;padding:.2rem .5rem;border-radius:6px;display:inline-block}
+.verl{font-size:.8rem;margin-top:.5rem;border-top:1px solid var(--mut);padding-top:.4rem}
+.verl div{margin:.15rem 0}
+.vbtn{width:auto;margin:.5rem 0 0;padding:.3rem .9rem;font-size:.85rem}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <img id="logo" src="data:image/png;base64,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" alt="Autoteile Bülach AG">
 <div id="appname">Aquila</div>
+<div id="ub" hidden><span>Angemeldet: <b id="ub-name"></b></span><button id="ub-konto" class="zweit">Konto</button></div>
+<section id="login" hidden>
+  <p id="l-meld"></p>
+  <input id="l-name" placeholder="Benutzername" autocomplete="username">
+  <input id="l-code" type="password" placeholder="Zugangscode" autocomplete="current-password">
+  <button id="l-ok">Anmelden</button>
+</section>
 <div id="modi"><button id="m-r">Rüsten</button><button id="m-f">Fahren</button><button id="m-s">Status</button></div>
 <div id="oben">
   <div id="titel"></div>
@@ -74,11 +91,9 @@ li.fertig button{background:none;color:#fff;border-color:#fff}
   <div id="karte" role="status" hidden><div id="meldung"></div><div id="info"></div></div>
   <div class="kopf" id="kopf" hidden><span>Lagerort</span><span>Artikelcode</span><span class="zahl">Anzahl</span></div>
 </div>
-<input id="ruester" placeholder="Name oder Kürzel (Rüster / Fahrer)" autocomplete="off">
 
-<details id="einst"><summary>Einstellungen</summary>
+<details id="einst"><summary>Einstellungen (einmalig)</summary>
   <input id="s-url" placeholder="Adresse des Statusdienstes" autocomplete="off" autocapitalize="off">
-  <input id="s-code" placeholder="Zugangscode" autocomplete="off" autocapitalize="off">
 </details>
 
 <section id="start">
@@ -87,12 +102,31 @@ li.fertig button{background:none;color:#fff;border-color:#fff}
   <button id="laden" class="zweit">Text laden</button>
 </section>
 
+<section id="konto" hidden>
+  <h2>Konto</h2>
+  <p>Angemeldet als <b id="k-name"></b> (<span id="k-rolle"></span>)</p>
+  <h3>Zugangscode ändern</h3>
+  <input id="k-neu" type="password" placeholder="Neuer Zugangscode (mind. 8 Zeichen)" autocomplete="new-password">
+  <button id="k-aend">Code ändern</button>
+  <div id="k-admin" hidden>
+    <h3>Benutzer</h3>
+    <ul id="k-liste"></ul>
+    <input id="k-bn" placeholder="Neuer Benutzername">
+    <input id="k-bc" type="password" placeholder="Zugangscode (mind. 8 Zeichen)" autocomplete="new-password">
+    <select id="k-br"><option value="benutzer">Benutzer</option><option value="admin">Administrator</option></select>
+    <button id="k-add">Benutzer hinzufügen</button>
+  </div>
+  <p id="k-meld"></p>
+  <button id="abmelden" class="zweit">Abmelden</button>
+</section>
+
 <section id="status" hidden>
   <input id="s-suche" type="search" placeholder="Kunde oder Lieferschein suchen" autocomplete="off">
   <div class="tagz"><button id="s-zu" class="zweit">◀</button><input id="s-tag" type="date"><button id="s-vor" class="zweit">▶</button></div>
   <div class="zwei"><button id="s-heute" class="zweit">Heute</button><button id="s-offen" class="zweit">Offene aller Tage</button></div>
   <button id="s-neu">Aktualisieren</button>
   <button id="s-erf" class="zweit">Lieferschein erfassen (Kamera)</button>
+  <p><small>Tippe auf ein Symbol, um eine Station von Hand zu setzen oder zurückzunehmen (wird im Protokoll mit deinem Namen festgehalten). So lassen sich auch Direktlieferungen abschliessen.</small></p>
   <ul id="s-liste"></ul>
 </section>
 
@@ -108,6 +142,8 @@ li.fertig button{background:none;color:#fff;border-color:#fff}
 </section>
 
 <section id="liste" hidden>
+  <button id="weiter">Nächster Lieferschein scannen</button>
+  <button id="haupt" class="zweit">Zurück zur Hauptseite</button>
   <ul id="pos"></ul>
   <input id="code" inputmode="none" placeholder="Handscanner: hier scannen" autocomplete="off" autocapitalize="off">
   <button id="zurueck" class="zweit">Letzten Scan rückgängig</button>
@@ -123,6 +159,7 @@ const BUERO_MAIL = ''; // hier die E-Mail des Büros eintragen
 const $ = id => document.getElementById(id);
 let auftrag = null, scanner = null, ton = null, bereit = false, aktuell = '', kameraZu = false, kette = Promise.resolve();
 let modus = 'ruesten', tour = [];
+let benutzer = '', bcode = '', rolle = '';
 const FIRMA = 'Feldstrasse 60, 8180 Bülach';
 try { auftrag = JSON.parse(localStorage.getItem('auftrag')); } catch (e) {}
 
@@ -156,17 +193,25 @@ function zeile(p) {
   return z;
 }
 function zeigen() {
-  const f = modus === 'fahren', st = modus === 'status', a = !!auftrag && !f && !st;
+  const frei = !!benutzer;
+  const f = frei && modus === 'fahren', st = frei && modus === 'status', ko = frei && modus === 'konto';
+  const a = frei && !!auftrag && modus === 'ruesten';
   document.body.classList.toggle('arbeit', a);
-  $('logo').hidden = $('start').hidden = $('appname').hidden = a || f || st;
-  $('fahrt').hidden = !f; $('status').hidden = !st; $('modi').hidden = a;
+  $('logo').hidden = $('appname').hidden = frei && (a || f || st || ko);
+  $('login').hidden = frei; $('ub').hidden = !frei; $('einst').hidden = frei && !ko;
+  $('oben').hidden = !frei || ko; $('modi').hidden = !frei || a;
+  $('start').hidden = !(frei && modus === 'ruesten' && !auftrag);
+  $('fahrt').hidden = !f; $('status').hidden = !st; $('konto').hidden = !ko;
   document.body.classList.toggle('fahren', f || st);
   $('m-r').className = modus === 'ruesten' ? '' : 'zweit'; $('m-f').className = f ? '' : 'zweit'; $('m-s').className = st ? '' : 'zweit';
+  $('ub-name').textContent = benutzer;
   $('liste').hidden = $('kopf').hidden = !a;
   $('titel').textContent = a ? [auftrag.nr, auftrag.kunde].filter(Boolean).join(', ') : '';
   $('info').replaceChildren();
+  if (!frei) return;
   if (f) { fahrtZeigen(); return; }
   if (st) { statusZeigen(); return; }
+  if (ko) { kontoKopf(); return; }
   if (!a) return;
   const sortiert = [...auftrag.pos].sort((x, y) =>
     (x.ist >= x.soll) - (y.ist >= y.soll) || x.ort.localeCompare(y.ort, 'de', {numeric: true}));
@@ -182,13 +227,15 @@ function zeigen() {
   }));
   const fertig = !!auftrag.status;
   $('mail').hidden = !fertig;
+  $('weiter').hidden = $('haupt').hidden = !fertig;
+  $('neu').hidden = fertig;
   $('zurueck').hidden = fertig || !(auftrag.verlauf || []).length;
   $('ende').hidden = $('code').hidden = $('kam').hidden = fertig;
   $('kam').textContent = kameraZu ? 'Kamera einblenden' : 'Kamera ausblenden';
   if (!fertig) $('code').focus({preventScroll: true});
 }
 
-function laden(text) {
+async function laden(text) {
   const zeilen = text.split(/\r?\n/).map(z => z.trim()).filter(Boolean);
   const [nr = '', kunde = ''] = (zeilen.shift() || '').split(';').map(t => t.trim());
   const pos = [];
@@ -200,9 +247,19 @@ function laden(text) {
     if (da) da.soll += soll; else pos.push({art, soll, ort, name, ist: 0});
   }
   if (!pos.length) return melde('Keine Positionen gefunden.', false);
+  let hinweis = '';
+  try {
+    const d = await api('beanspruchen', {nr, kunde});
+    if (!d.ok) {
+      if (d.fehler === 'Doppelt') return melde(nr + ' wurde schon von ' + d.von + ' am ' + datumZeit(d.zeit).join(' ') + ' gerüstet.', false);
+      if (d.fehler === 'Belegt') return melde(nr + ' wird gerade von ' + d.von + ' gerüstet (seit ' + datumZeit(d.zeit)[1] + ').', false);
+      if (d.fehler === 'Anmeldung') return abmelden(true);
+      return melde('Statusdienst meldet: ' + d.fehler, false);
+    }
+  } catch (e) { hinweis = ' (offline, Doppelbearbeitung nicht geprüft)'; }
   auftrag = {nr, kunde, pos, status: ''};
   aktuell = '';
-  speichern(); zeigen(); melde(pos.length + ' Positionen geladen', true);
+  speichern(); zeigen(); melde(pos.length + ' Positionen geladen' + hinweis, true);
   kameraAus(); if (!kameraZu) kameraAn();
 }
 
@@ -235,7 +292,7 @@ function kameraAus() {
 }
 function kameraAn() {
   kette = kette.then(async () => {
-    if (scanner || (modus === 'ruesten' && auftrag && auftrag.status)) return;
+    if (scanner || !benutzer || (modus === 'ruesten' && auftrag && auftrag.status)) return;
     try {
       $('rahmen').hidden = false;
       const s = new Html5Qrcode('kamera');
@@ -267,25 +324,19 @@ $('kam').onclick = () => {
 $('code').onkeydown = e => {
   if (e.key === 'Enter') { e.preventDefault(); pruefe(e.target.value); e.target.value = ''; }
 };
-try { $('ruester').value = localStorage.getItem('ruester') || ''; } catch (e) {}
-$('ruester').oninput = e => {
-  try { localStorage.setItem('ruester', e.target.value.trim()); } catch (x) {}
-};
 $('zurueck').onclick = () => {
   const art = aktuell = auftrag.verlauf.pop();
   auftrag.pos.find(p => p.art === art).ist--;
   speichern(); zeigen(); melde('Rückgängig: ' + art, true);
 };
 $('ende').onclick = () => {
-  const ruester = $('ruester').value.trim();
-  if (!ruester) return melde('Bitte zuerst oben den Rüster eintragen.', false);
   const fehlt = offen().length;
   if (fehlt && !confirm(fehlt + ' Positionen unvollständig. Als Teillieferung abschliessen?')) return;
   kameraAus();
   auftrag.status = fehlt ? 'Teillieferung' : 'Komplett';
-  auftrag.ruester = ruester;
+  auftrag.ruester = benutzer;
   auftrag.zeit = new Date().toLocaleString('de-CH');
-  senden({nr: auftrag.nr, kunde: auftrag.kunde, stage: 'geruestet', an: true, teil: fehlt > 0, name: ruester});
+  senden({nr: auftrag.nr, kunde: auftrag.kunde, stage: 'geruestet', an: true, teil: fehlt > 0});
   speichern(); zeigen(); melde('Abgeschlossen: ' + auftrag.status, true);
 };
 $('mail').onclick = () => {
@@ -294,8 +345,11 @@ $('mail').onclick = () => {
     '?subject=' + encodeURIComponent([auftrag.nr, auftrag.kunde, auftrag.status].filter(Boolean).join(' ')) +
     '&body=' + encodeURIComponent(['Rüster: ' + auftrag.ruester, 'Zeit: ' + auftrag.zeit, '', ...(zeilen.length ? zeilen : ['Alle Artikel gerüstet.'])].join('\n'));
 };
+$('weiter').onclick = () => { auftrag = null; speichern(); $('karte').hidden = true; zeigen(); kameraAn(); };
+$('haupt').onclick = () => { auftrag = null; speichern(); $('karte').hidden = true; zeigen(); };
 $('neu').onclick = () => {
   if (!auftrag.status && !confirm('Wirklich verwerfen? Der Fortschritt geht verloren.')) return;
+  if (!auftrag.status) senden({aktion: 'freigeben', nr: auftrag.nr});
   kameraAus(); auftrag = null; speichern();
   $('text').value = ''; $('karte').hidden = true; zeigen();
 };
@@ -330,15 +384,13 @@ async function fahrerScan(text) {
   if (!nr || !strasse || !ort) return melde('Keine Adresse im QR-Code.', false);
   if (tour.some(x => x.nr === nr)) return melde(nr + ' ist schon in der Tour.', false);
   if (!fahrzeug) return melde('Bitte zuerst oben das Fahrzeug wählen.', false);
-  let teil = false;
-  if (sUrl()) {
-    // Verladen nur, wenn der Auftrag gerüstet ist
-    let z;
-    try { z = await statusHolen(nr); } catch (e) { return melde('Status nicht prüfbar. Netz prüfen und nochmals scannen.', false); }
-    if (!z || !z.t[1]) return melde(nr + ' ist noch nicht gerüstet.', false);
-    teil = !!z.teil;
-    if (tour.some(x => x.nr === nr)) return;
-  }
+  let teil = false, z;
+  try { z = await statusHolen(nr); } catch (e) { return melde('Status nicht prüfbar. Netz prüfen und nochmals scannen.', false); }
+  if (!z || !z.t[1]) return melde(nr + ' ist noch nicht gerüstet.', false);
+  if (z.t[3]) return melde(nr + ' wurde schon ausgeliefert (' + z.von[3] + ', ' + datumZeit(z.t[3]).join(' ') + ').', false);
+  if (z.t[2]) return melde(nr + ' ist schon in Fahrzeug ' + (z.fz || '?') + ' geladen (' + z.von[2] + ', ' + datumZeit(z.t[2]).join(' ') + ').', false);
+  teil = !!z.teil;
+  if (tour.some(x => x.nr === nr)) return;
   tour.push({nr, kunde, strasse, plz, ort, status: 'offen'});
   senden({nr, kunde, stage: 'verladen', an: true, fahrzeug});
   tourSpeichern(); zeigen();
@@ -437,7 +489,7 @@ $('f-neu').onclick = () => {
   tour = []; tourSpeichern(); $('karte').hidden = true; zeigen();
 };
 $('f-mail').onclick = () => {
-  const name = $('ruester').value.trim();
+  const name = benutzer;
   const fertig = tour.filter(x => x.status === 'fertig').map(x => x.zeit + ' ' + (x.kunde || '') + ' (' + x.nr + ')');
   const offen = tour.filter(x => x.status === 'offen').map(x => (x.kunde || '') + ' (' + x.nr + ')');
   location.href = 'mailto:' + BUERO_MAIL + '?subject=' + encodeURIComponent('Tour ' + new Date().toLocaleDateString('de-CH') + (name ? ' ' + name : '')) +
@@ -448,57 +500,181 @@ $('f-mail').onclick = () => {
 let queue = [], sendet = false;
 const sUrl = () => $('s-url').value.trim();
 function qSpeichern() { try { localStorage.setItem('queue', JSON.stringify(queue)); } catch (e) {} }
+async function post(obj) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
+  try {
+    const r = await fetch(sUrl(), {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify(obj), signal: ac.signal});
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+const api = (aktion, daten = {}) => post({...daten, aktion, benutzer, code: bcode});
 function senden(ev) {
-  ev.zeit = Date.now(); ev.name = ev.name || $('ruester').value.trim();
+  ev.aktion = ev.aktion || 'melden'; ev.zeit = Date.now(); ev.benutzer = benutzer;
+  ev.id = Math.random().toString(36).slice(2) + Date.now().toString(36);
   queue.push(ev); qSpeichern(); return flush();
 }
+function fehlerText(d, q) {
+  const wann = d.zeit ? ' am ' + datumZeit(d.zeit).join(' ') : '';
+  return {
+    Reihenfolge: q.nr + ': Der vorherige Schritt fehlt noch.',
+    Doppelt: q.nr + ': «' + d.stufe + '» wurde schon von ' + d.von + wann + ' erledigt.',
+    Eingang: 'Der Bestellungseingang kann nicht zurückgenommen werden.',
+    Spaeter: q.nr + ': Zuerst die späteren Stationen zurücknehmen.'
+  }[d.fehler];
+}
 async function flush() {
-  if (!sUrl() || sendet) return;
+  if (!sUrl() || !benutzer || sendet) return;
   sendet = true;
   try {
-    while (queue.length) {
-      const r = await fetch(sUrl(), {method: 'POST', headers: {'Content-Type': 'text/plain'},
-        body: JSON.stringify({...queue[0], code: $('s-code').value.trim()})});
-      const d = await r.json();
+    while (queue.length && queue[0].benutzer === benutzer) {
+      const q = queue[0], d = await post({...q, code: bcode});
       if (!d.ok) {
-        if (d.fehler === 'Reihenfolge') {
-          melde(queue[0].nr + ': Der vorherige Schritt fehlt noch.', false);
-          queue.shift(); qSpeichern(); continue;
-        }
-        if (d.fehler === 'Zugangscode') melde('Falscher Zugangscode.', false);
-        break;
+        if (d.fehler === 'Anmeldung') { abmelden(true); break; }
+        const text = fehlerText(d, q);
+        if (!text) { melde('Statusdienst: ' + d.fehler, false); break; }
+        melde(text, false);
+        if (d.fehler === 'Doppelt' && q.stage === 'verladen') { tour = tour.filter(x => x.nr !== q.nr); tourSpeichern(); zeigen(); }
       }
       queue.shift(); qSpeichern();
     }
   } catch (e) {} finally { sendet = false; }
 }
-let stand = [], tagAuto = true, nurOffen = false;
+// ---------- Anmeldung ----------
+function sitzungSpeichern() { try { localStorage.setItem('bname', benutzer); localStorage.setItem('bcode', bcode); localStorage.setItem('brolle', rolle); } catch (e) {} }
+function lokalPruefen(name) {
+  let alt = '';
+  try { alt = localStorage.getItem('lokal') || ''; localStorage.setItem('lokal', name); } catch (e) {}
+  if (alt && alt !== name) { auftrag = null; speichern(); tour = []; tourSpeichern(); }
+}
+async function anmelden() {
+  const name = $('l-name').value.trim(), code = $('l-code').value, m = $('l-meld');
+  if (!sUrl()) { m.textContent = 'Bitte unter Einstellungen die Adresse des Statusdienstes eintragen.'; return; }
+  if (!name || !code) { m.textContent = 'Bitte Benutzername und Zugangscode eingeben.'; return; }
+  m.textContent = 'Anmelden …';
+  try {
+    const d = await post({aktion: 'login', benutzer: name, code});
+    if (!d.ok) {
+      m.textContent = {Gesperrt: 'Zu viele Fehlversuche. Bitte 15 Minuten warten.', Einrichtung: 'Der Statusdienst ist noch nicht eingerichtet.'}[d.fehler] || 'Benutzername oder Zugangscode falsch.';
+      return;
+    }
+    benutzer = d.benutzer; rolle = d.rolle; bcode = code; sitzungSpeichern(); lokalPruefen(benutzer);
+    $('l-code').value = ''; m.textContent = '';
+    if (modus === 'konto') modus = 'ruesten';
+    zeigen(); flush();
+    if (modus === 'fahren' ? !kameraZu : modus === 'ruesten' && auftrag && !auftrag.status) kameraAn();
+    if (modus === 'status') statusLaden();
+  } catch (e) { m.textContent = 'Keine Verbindung zum Statusdienst.'; }
+}
+function abmelden(erzwungen) {
+  if (!erzwungen) {
+    if (queue.length) return kMeld(queue.length + ' Meldung(en) warten noch auf Netz. Erst senden, dann abmelden.', false);
+    if (((auftrag && !auftrag.status) || tour.some(x => x.status === 'offen')) && !confirm('Es gibt noch offene Arbeit auf diesem Gerät. Trotzdem abmelden?')) return;
+  }
+  kameraAus(); benutzer = bcode = rolle = '';
+  try { ['bname', 'bcode', 'brolle'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  zeigen();
+  if (erzwungen) $('l-meld').textContent = 'Bitte neu anmelden.';
+}
+// ---------- Konto und Benutzerverwaltung ----------
+function kMeld(t, ok) { $('k-meld').textContent = t; $('k-meld').style.color = ok ? 'var(--ok)' : 'var(--err)'; }
+const kFehler = {Recht: 'Keine Berechtigung.', Name: 'Name: 3 bis 40 Zeichen (Buchstaben, Ziffern, Leerzeichen).', Code: 'Zugangscode: mindestens 8 Zeichen und anders als bisher.', Vorhanden: 'Diesen Benutzer gibt es schon.', Unbekannt: 'Benutzer nicht gefunden.', Selbst: 'Das geht beim eigenen Konto nicht.'};
+async function kontoAktion(aktion, daten, erfolg) {
+  try {
+    const d = await api(aktion, daten);
+    if (d.ok) { kMeld(erfolg, true); return d; }
+    if (d.fehler === 'Anmeldung') return abmelden(true);
+    kMeld(kFehler[d.fehler] || 'Fehler: ' + d.fehler, false);
+  } catch (e) { kMeld('Keine Verbindung.', false); }
+}
+function kontoKopf() {
+  $('k-name').textContent = benutzer; $('k-rolle').textContent = rolle === 'admin' ? 'Administrator' : 'Benutzer';
+  $('k-admin').hidden = rolle !== 'admin';
+}
+async function kontoLaden() {
+  if (rolle !== 'admin') return;
+  try {
+    const d = await api('benutzer_liste');
+    if (!d.ok) throw new Error(d.fehler);
+    $('k-liste').replaceChildren(...d.benutzer.map(u => {
+      const li = document.createElement('li'); li.className = 'sk';
+      const t = document.createElement('div'); t.className = 'art';
+      t.textContent = u.name + (u.rolle === 'admin' ? ' (Administrator)' : '') + (u.aktiv ? '' : ' (gesperrt)');
+      const z = document.createElement('div'); z.className = 'aktion';
+      if (u.name.toLowerCase() !== benutzer.toLowerCase()) {
+        z.append(knopf(u.aktiv ? 'Sperren' : 'Aktivieren', 'zweit', async () => { if (await kontoAktion('benutzer_aktiv', {name: u.name, aktiv: !u.aktiv}, 'Gespeichert.')) kontoLaden(); }));
+      }
+      z.append(knopf('Code setzen', 'zweit', async () => {
+        const c = prompt('Neuer Zugangscode für ' + u.name + ' (mindestens 8 Zeichen):');
+        if (c) await kontoAktion('benutzer_code', {name: u.name, neu: c}, 'Zugangscode gesetzt.');
+      }));
+      li.append(t, z); return li;
+    }));
+  } catch (e) { kMeld('Benutzerliste nicht abrufbar.', false); }
+}
+$('l-ok').onclick = anmelden;
+$('l-code').onkeydown = e => { if (e.key === 'Enter') anmelden(); };
+$('ub-konto').onclick = () => { modus = 'konto'; kameraAus(); $('k-meld').textContent = ''; zeigen(); kontoLaden(); };
+$('abmelden').onclick = () => abmelden(false);
+$('k-aend').onclick = async () => {
+  const n = $('k-neu').value;
+  if (await kontoAktion('code_aendern', {neu: n}, 'Zugangscode geändert.')) { bcode = n; sitzungSpeichern(); $('k-neu').value = ''; }
+};
+$('k-add').onclick = async () => {
+  if (await kontoAktion('benutzer_neu', {name: $('k-bn').value, neu: $('k-bc').value, rolle: $('k-br').value}, 'Benutzer angelegt.')) {
+    $('k-bn').value = $('k-bc').value = ''; kontoLaden();
+  }
+};
+let stand = [], protokoll = [], tagAuto = true, nurOffen = false;
+const verlaeufe = new Set();
 const pad = n => String(n).padStart(2, '0');
 const tagKey = v => { const d = new Date(v); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 let tag = tagKey(Date.now());
-async function lesen() {
-  const r = await fetch(sUrl());
-  const d = await r.json();
-  if (!d.ok) throw new Error(d.fehler || 'Fehler');
-  return d.zeilen;
+async function lesen(mitLog) {
+  const d = await api('lesen', {protokoll: !!mitLog});
+  if (!d.ok) { if (d.fehler === 'Anmeldung') abmelden(true); throw new Error(d.fehler || 'Fehler'); }
+  return d;
 }
+const zuAuftrag = z => ({nr: String(z[0]), kunde: z[1], t: [z[2], z[3], z[4], z[5]], teil: z[6] === 'Teillieferung', aend: z[7],
+  von: [z[10], z[11], z[12], z[13]].map(v => String(v || '')), fz: String(z[9] || ''), claim: String(z[14] || '')});
 async function statusLaden() {
-  if (!sUrl()) return melde('Bitte unter Einstellungen die Adresse des Statusdienstes eintragen.', false);
+  if (!sUrl() || !benutzer) return;
   await flush();
   try {
-    stand = (await lesen()).map(z => ({nr: String(z[0]), kunde: z[1], t: [z[2], z[3], z[4], z[5]], teil: z[6], aend: z[7], name: z[8], fz: String(z[9] || '')}));
+    const d = await lesen(true);
+    stand = d.zeilen.map(zuAuftrag); protokoll = d.protokoll || [];
     statusZeigen();
   } catch (e) { melde('Status nicht abrufbar: ' + e.message, false); }
 }
 async function statusHolen(nr) {
   await flush();
-  const z = (await lesen()).find(x => String(x[0]) === nr);
-  return z && {t: [z[2], z[3], z[4], z[5]], teil: z[6]};
+  const z = (await lesen(false)).zeilen.find(x => String(x[0]) === nr);
+  return z && zuAuftrag(z);
 }
 function datumZeit(v) {
   const d = new Date(v);
   return [d.toLocaleDateString('de-CH', {day: '2-digit', month: '2-digit', year: 'numeric'}),
     d.toLocaleTimeString('de-CH', {hour: '2-digit', minute: '2-digit'})];
+}
+function stationTippen(o, i) {
+  const namen = ['Bestellungseingang', 'Gerüstet', 'Im Lieferwagen', 'Ausgeliefert'];
+  const stage = ['eingang', 'geruestet', 'verladen', 'ausgeliefert'][i], name = o.kunde || o.nr;
+  if (o.t[i]) {
+    if (i === 0) return melde('Der Bestellungseingang kann nicht zurückgenommen werden.', false);
+    if (i !== o.t.map(v => !!v).lastIndexOf(true)) return melde('Zuerst die späteren Stationen zurücknehmen.', false);
+    if (!confirm('«' + namen[i] + '» für ' + name + ' zurücknehmen?')) return;
+    o.t[i] = ''; o.von[i] = '';
+    senden({nr: o.nr, kunde: o.kunde, stage, an: false, manuell: true});
+  } else {
+    const direkt = o.t.slice(0, i).some(v => !v);
+    if (!confirm(direkt
+      ? 'Direktlieferung? «' + namen[i] + '» für ' + name + ' setzen und alle vorherigen Stationen ebenfalls als erledigt markieren?'
+      : '«' + namen[i] + '» für ' + name + ' als erledigt markieren?')) return;
+    const jetzt = new Date().toISOString();
+    for (let k = 0; k <= i; k++) if (!o.t[k]) { o.t[k] = jetzt; o.von[k] = benutzer + ' (manuell)'; }
+    senden({nr: o.nr, kunde: o.kunde, stage, an: true, manuell: true, direkt, fahrzeug: stage === 'verladen' ? fahrzeug : ''});
+  }
+  statusZeigen();
+  flush().then(statusLaden);
 }
 function statusZeigen() {
   if (tagAuto) tag = tagKey(Date.now());
@@ -508,7 +684,7 @@ function statusZeigen() {
   const offenAlle = stand.filter(o => !o.t[3]).length;
   let treffer, kopf;
   if (q) {
-    treffer = stand.filter(o => norm(o.kunde + ' ' + o.nr + ' ' + o.name).includes(q));
+    treffer = stand.filter(o => norm(o.kunde + ' ' + o.nr + ' ' + o.von.join(' ')).includes(q));
     kopf = treffer.length + ' Treffer für «' + eingabe + '» (alle Tage)';
   } else if (nurOffen) {
     treffer = stand.filter(o => !o.t[3]);
@@ -533,23 +709,44 @@ function statusZeigen() {
     if (farbe) li.style.borderLeft = '8px solid ' + farbe;
     const k = document.createElement('div'); k.className = 'art';
     k.textContent = o.kunde || o.nr;
-    const sm = document.createElement('small'); sm.textContent = o.nr + (o.name ? ', ' + o.name : ''); k.append(sm);
+    const sm = document.createElement('small'); sm.textContent = o.nr; k.append(sm);
     const kz = document.createElement('div'); kz.className = 'kz'; kz.append(k);
     if (farbe) {
       const bd = document.createElement('span'); bd.className = 'badge'; bd.style.background = farbe;
       bd.textContent = 'Fahrzeug ' + o.fz; kz.append(bd);
     }
+    li.append(kz);
+    const cl = o.claim.split('|');
+    if (!o.t[1] && cl[0] && Date.now() - Number(cl[1]) < 3600000) {
+      const ia = document.createElement('div'); ia.className = 'inarb';
+      ia.textContent = 'Wird gerüstet von ' + cl[0] + ' seit ' + datumZeit(Number(cl[1]))[1]; li.append(ia);
+    }
     const g = document.createElement('div'); g.className = 'stat';
     o.t.forEach((v, i) => {
       const c = document.createElement('div');
-      const p = document.createElement('div'); p.className = 'pkt' + (v ? ' ja' : ''); p.textContent = v ? '✓' : '✕';
+      const p = document.createElement('button'); p.className = 'pkt' + (v ? ' ja' : ''); p.textContent = v ? '✓' : '✕';
+      p.setAttribute('aria-label', namen[i] + (v ? ' erledigt' : ' offen')); p.onclick = () => stationTippen(o, i);
       const n = document.createElement('div'); n.textContent = namen[i] + (i === 1 && o.teil ? ' (Teil)' : '');
-      const z = document.createElement('small');
-      z.textContent = v ? datumZeit(v)[0] : '–';
+      const z = document.createElement('small'); z.textContent = v ? datumZeit(v)[0] : '–';
       const u = document.createElement('small'); u.textContent = v ? datumZeit(v)[1] : '';
-      c.append(p, n, z, u); g.append(c);
+      const w = document.createElement('small'); w.className = 'wer' + (o.von[i].includes('(manuell)') ? ' man' : ''); w.textContent = v ? o.von[i] : '';
+      c.append(p, n, z, u, w); g.append(c);
     });
-    li.append(kz, g); return li;
+    li.append(g);
+    const vb = knopf(verlaeufe.has(o.nr) ? 'Verlauf ausblenden' : 'Verlauf', 'zweit vbtn', () => { verlaeufe.has(o.nr) ? verlaeufe.delete(o.nr) : verlaeufe.add(o.nr); statusZeigen(); });
+    li.append(vb);
+    if (verlaeufe.has(o.nr)) {
+      const vl = document.createElement('div'); vl.className = 'verl';
+      const eintraege = protokoll.filter(e => String(e[2]).trim() === o.nr).sort((a, b) => new Date(a[0]) - new Date(b[0]));
+      if (!eintraege.length) vl.textContent = 'Noch keine Einträge.';
+      eintraege.forEach(e => {
+        const zeile = document.createElement('div'); if (e[5] === 'ja') zeile.className = 'man';
+        zeile.textContent = datumZeit(e[0]).join(' ') + ', ' + e[1] + ': ' + e[4] + (e[6] ? ' (' + e[6] + ')' : '') + (e[5] === 'ja' ? ' [MANUELL]' : '');
+        vl.append(zeile);
+      });
+      li.append(vl);
+    }
+    return li;
   }));
 }
 function erfassen(text) {
@@ -567,23 +764,27 @@ $('s-vor').onclick = () => tagVerschieben(1);
 $('s-heute').onclick = () => { tagAuto = true; nurOffen = false; $('s-suche').value = ''; statusZeigen(); };
 $('s-offen').onclick = () => { nurOffen = !nurOffen; statusZeigen(); };
 $('s-erf').onclick = () => kameraAn();
-$('s-url').oninput = $('s-code').oninput = () => {
-  try { localStorage.setItem('sdurl', sUrl()); localStorage.setItem('sdcode', $('s-code').value.trim()); } catch (e) {}
-  flush();
-};
-setInterval(() => { flush(); if (modus === 'status') statusLaden(); }, 30000);
+$('s-url').oninput = () => { try { localStorage.setItem('sdurl', sUrl()); } catch (e) {} };
+setInterval(() => { flush(); if (modus === 'status' && benutzer) statusLaden(); }, 30000);
 addEventListener('online', flush);
 try {
   const m = localStorage.getItem('modus');
   modus = m === 'fahren' || m === 'status' ? m : 'ruesten';
-  $('s-url').value = localStorage.getItem('sdurl') || ''; $('s-code').value = localStorage.getItem('sdcode') || '';
+  $('s-url').value = localStorage.getItem('sdurl') || '';
+  benutzer = localStorage.getItem('bname') || ''; bcode = localStorage.getItem('bcode') || ''; rolle = localStorage.getItem('brolle') || 'benutzer';
+  if (!bcode) benutzer = '';
   queue = JSON.parse(localStorage.getItem('queue')) || [];
   tour = JSON.parse(localStorage.getItem('tour')) || [];
   fahrzeug = localStorage.getItem('fz') || '';
 } catch (e) {}
 zeigen();
-if (modus === 'fahren' ? !kameraZu : modus === 'ruesten' && auftrag) kameraAn();
-if (modus === 'status') statusLaden();
+if (benutzer) {
+  if (modus === 'fahren' ? !kameraZu : modus === 'ruesten' && auftrag && !auftrag.status) kameraAn();
+  if (modus === 'status') statusLaden();
+  if (sUrl()) post({aktion: 'login', benutzer, code: bcode}).then(d => {
+    if (!d.ok && d.fehler === 'Anmeldung') abmelden(true); else if (d.ok) { rolle = d.rolle; sitzungSpeichern(); }
+  }).catch(() => {});
+}
 </script>
 </body>
 </html>
