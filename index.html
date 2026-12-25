@@ -6,6 +6,11 @@
 <title>Aquila</title>
 <meta name="apple-mobile-web-app-title" content="Aquila">
 <meta name="application-name" content="Aquila">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{color-scheme:light dark;--bg:#f2f2f0;--card:#fff;--ink:#111;--mut:#5c5c5c;--ok:#1d7a45;--err:#b3261e;--ort:#ffd400}
 @media (prefers-color-scheme:dark){:root{--bg:#111;--card:#1f1f1f;--ink:#f4f4f4;--mut:#aaa}}
@@ -123,9 +128,8 @@ select{font:inherit;box-sizing:border-box;width:100%;margin:.3rem 0;padding:.8re
   <div class="tagz"><button id="s-zu" class="zweit">◀</button><input id="s-tag" type="date"><button id="s-vor" class="zweit">▶</button></div>
   <div class="zwei"><button id="s-heute" class="zweit">Heute</button><button id="s-offen" class="zweit">Offene aller Tage</button></div>
   <button id="s-neu">Aktualisieren</button>
-  <button id="s-erf" class="zweit">Lieferschein erfassen (Kamera)</button>
   <p><small>Tippe auf ein Symbol, um eine Station von Hand zu setzen oder zurückzunehmen (wird im Protokoll mit deinem Namen festgehalten). So lassen sich auch Direktlieferungen abschliessen.</small></p>
-  <p><small id="s-stand"></small></p>
+  <p><small id="s-stand"></small><br><b id="s-aelter"></b></p>
   <ul id="s-liste"></ul>
 </section>
 
@@ -303,7 +307,7 @@ function kameraAn() {
       }, t => {
         if (!bereit) return;
         scharf(false);
-        if (modus === 'fahren') fahrerScan(t); else if (modus === 'status') erfassen(t); else if (auftrag) pruefe(t); else laden(t);
+        if (modus === 'fahren') fahrerScan(t); else if (auftrag) pruefe(t); else laden(t);
       });
       scanner = s;
       $('go').hidden = false;
@@ -520,7 +524,8 @@ function fehlerText(d, q) {
     Reihenfolge: q.nr + ': Der vorherige Schritt fehlt noch.',
     Doppelt: q.nr + ': «' + d.stufe + '» wurde schon von ' + d.von + wann + ' erledigt.',
     Eingang: 'Der Bestellungseingang kann nicht zurückgenommen werden.',
-    Spaeter: q.nr + ': Zuerst die späteren Stationen zurücknehmen.'
+    Spaeter: q.nr + ': Zuerst die späteren Stationen zurücknehmen.',
+    Archiviert: q.nr + ': Dieser Lieferschein ist schon abgeschlossen (Archiv).'
   }[d.fehler];
 }
 async function flush() {
@@ -532,8 +537,7 @@ async function flush() {
       if (!d.ok) {
         if (d.fehler === 'Anmeldung') { abmelden(true); break; }
         const text = fehlerText(d, q);
-        if (!text) { melde('Statusdienst: ' + d.fehler, false); break; }
-        melde(text, false);
+        if (!text) { melde('Statusdienst: ' + d.fehler, false); if (d.fehler === 'Gesperrt') break; } else melde(text, false);
         if (d.fehler === 'Doppelt' && q.stage === 'verladen') { tour = tour.filter(x => x.nr !== q.nr); tourSpeichern(); zeigen(); }
       }
       queue.shift(); qSpeichern();
@@ -631,7 +635,8 @@ $('k-add').onclick = async () => {
   }
 };
 let stand = [], protokoll = [], tagAuto = true, nurOffen = false;
-let standNr = null, letzterVoll = 0, pruefend = false;
+let standNr = null, letzterVoll = 0, pruefend = false, aelterOffen = 0;
+const TAGE = 5; // so viele Kalendertage zeigt die App (heute eingerechnet)
 const verlaeufe = new Set();
 const pad = n => String(n).padStart(2, '0');
 const tagKey = v => { const d = new Date(v); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -648,7 +653,7 @@ async function statusLaden() {
   await flush();
   try {
     const d = await lesen(true);
-    standNr = d.stand; letzterVoll = Date.now();
+    standNr = d.stand; letzterVoll = Date.now(); aelterOffen = d.aelterOffen || 0;
     stand = d.zeilen.map(zuAuftrag); protokoll = d.protokoll || [];
     $('s-stand').textContent = 'Aktualisiert: ' + new Date().toLocaleTimeString('de-CH');
     statusZeigen();
@@ -666,7 +671,7 @@ async function pruefenNeu() {
 }
 async function statusHolen(nr) {
   await flush();
-  const z = (await lesen(false)).zeilen.find(x => String(x[0]) === nr);
+  const z = (await api('lesen', {nr})).zeilen.find(x => String(x[0]) === nr);
   return z && zuAuftrag(z);
 }
 function datumZeit(v) {
@@ -704,17 +709,19 @@ function statusZeigen() {
   let treffer, kopf;
   if (q) {
     treffer = stand.filter(o => norm(o.kunde + ' ' + o.nr + ' ' + o.von.join(' ')).includes(q));
-    kopf = treffer.length + ' Treffer für «' + eingabe + '» (alle Tage)';
+    kopf = treffer.length + ' Treffer für «' + eingabe + '» (letzte ' + TAGE + ' Tage)';
   } else if (nurOffen) {
     treffer = stand.filter(o => !o.t[3]);
-    kopf = 'Offene Aufträge aller Tage: ' + treffer.length;
+    kopf = 'Offene Aufträge der letzten ' + TAGE + ' Tage: ' + treffer.length;
   } else {
     treffer = stand.filter(o => tagKey(o.t[0]) === tag);
     kopf = (tag === heute ? 'Heute' : new Date(tag + 'T12:00:00').toLocaleDateString('de-CH', {weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'})) + ': ' + treffer.length + ' Aufträge';
   }
   $('titel').textContent = kopf + (queue.length ? ', ' + queue.length + ' Meldung(en) warten auf Netz' : '');
-  $('s-tag').value = tag;
-  $('s-offen').textContent = nurOffen ? 'Zurück zum Tag' : 'Offene aller Tage (' + offenAlle + ')';
+  const aeltester = new Date(); aeltester.setDate(aeltester.getDate() - (TAGE - 1));
+  $('s-tag').min = tagKey(aeltester); $('s-tag').max = heute; $('s-tag').value = tag;
+  $('s-aelter').textContent = aelterOffen ? 'Achtung: ' + aelterOffen + ' ältere Aufträge sind noch nicht ausgeliefert. Sie stehen in der Tabelle (Blatt «Status»).' : '';
+  $('s-offen').textContent = nurOffen ? 'Zurück zum Tag' : 'Alle offenen (' + offenAlle + ')';
   treffer.sort((a, b) => new Date(b.t[0]) - new Date(a.t[0]));
   if (!treffer.length) {
     const leer = document.createElement('li'); leer.className = 'sk';
@@ -768,21 +775,17 @@ function statusZeigen() {
     return li;
   }));
 }
-function erfassen(text) {
-  const [nr = '', kunde = ''] = (text.split(/\r?\n/)[0] || '').split(';').map(t => t.trim());
-  if (!nr) return melde('Kein Lieferschein erkannt.', false);
-  melde(nr + ' erfasst', true);
-  senden({nr, kunde, stage: 'eingang', an: true}).then(statusLaden);
-}
 $('s-neu').onclick = statusLaden;
 $('s-suche').oninput = statusZeigen;
-$('s-tag').onchange = () => { if ($('s-tag').value) { tag = $('s-tag').value; tagAuto = tag === tagKey(Date.now()); nurOffen = false; statusZeigen(); } };
-const tagVerschieben = n => { const d = new Date(tag + 'T12:00:00'); d.setDate(d.getDate() + n); tag = tagKey(d); tagAuto = tag === tagKey(Date.now()); nurOffen = false; statusZeigen(); };
+$('s-tag').onchange = () => { if ($('s-tag').value && $('s-tag').value >= $('s-tag').min && $('s-tag').value <= $('s-tag').max) { tag = $('s-tag').value; tagAuto = tag === tagKey(Date.now()); nurOffen = false; statusZeigen(); } };
+const tagVerschieben = n => {
+  const d = new Date(tag + 'T12:00:00'); d.setDate(d.getDate() + n);
+  if (d < new Date($('s-tag').min + 'T00:00:00') || tagKey(d) > tagKey(Date.now())) return;
+  tag = tagKey(d); tagAuto = tag === tagKey(Date.now()); nurOffen = false; statusZeigen(); };
 $('s-zu').onclick = () => tagVerschieben(-1);
 $('s-vor').onclick = () => tagVerschieben(1);
 $('s-heute').onclick = () => { tagAuto = true; nurOffen = false; $('s-suche').value = ''; statusZeigen(); };
 $('s-offen').onclick = () => { nurOffen = !nurOffen; statusZeigen(); };
-$('s-erf').onclick = () => kameraAn();
 setInterval(flush, 30000);
 setInterval(pruefenNeu, POLL_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { flush(); pruefenNeu(); } });
