@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Aquila">
 <meta name="application-name" content="Aquila">
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#111111">
@@ -41,7 +42,7 @@ ul{list-style:none;padding:0;margin:.3rem 0}
 li{background:var(--card);margin:.3rem 0;border-radius:8px}
 li.fertig{background:var(--ok);color:#fff}
 #appname{margin:-.4rem 0 .2rem;text-align:center;font-weight:800;font-size:1.6rem;letter-spacing:.35em;text-transform:uppercase}
-#modi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin:.6rem 0}
+#modi{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.5rem;margin:.6rem 0}
 body.fahren #rahmen{height:12rem}
 .stop{padding:.7rem}
 .stop.naechster{border:3px solid var(--ort)}
@@ -75,6 +76,12 @@ select{font:inherit;box-sizing:border-box;width:100%;margin:.3rem 0;padding:.8re
 .verl{font-size:.8rem;margin-top:.5rem;border-top:1px solid var(--mut);padding-top:.4rem}
 .verl div{margin:.15rem 0}
 .vbtn{width:auto;margin:.5rem 0 0;padding:.3rem .9rem;font-size:.85rem}
+.fzm{width:30px;height:30px;border-radius:50%;border:3px solid #fff;color:#fff;font-weight:800;display:grid;place-items:center;box-shadow:0 0 4px rgba(0,0,0,.6);box-sizing:border-box}
+.fzm.alt{opacity:.45}
+#ort-karte{height:48vh;min-height:260px;border-radius:8px;margin:.3rem 0;z-index:0}
+.ortk{padding:.7rem}
+.ortk .eta{font-size:1.3rem;font-weight:800}
+.ortk.keine{opacity:.6}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -88,7 +95,7 @@ select{font:inherit;box-sizing:border-box;width:100%;margin:.3rem 0;padding:.8re
   <input id="l-code" type="password" placeholder="Zugangscode" autocomplete="current-password">
   <button id="l-ok">Anmelden</button>
 </section>
-<div id="modi"><button id="m-r">Rüsten</button><button id="m-f">Fahren</button><button id="m-s">Status</button></div>
+<div id="modi"><button id="m-r">Rüsten</button><button id="m-f">Fahren</button><button id="m-s">Status</button><button id="m-k" hidden>Karte</button></div>
 <div id="oben">
   <div id="titel"></div>
   <div id="rahmen" hidden><div id="kamera"></div></div>
@@ -105,6 +112,12 @@ select{font:inherit;box-sizing:border-box;width:100%;margin:.3rem 0;padding:.8re
   <button id="laden" class="zweit">Text laden</button>
 </section>
 
+<section id="ort" hidden>
+  <div id="ort-karte"></div>
+  <p><small id="ort-stand"></small></p>
+  <ul id="ort-liste"></ul>
+</section>
+
 <section id="konto" hidden>
   <h2>Konto</h2>
   <p>Angemeldet als <b id="k-name"></b> (<span id="k-rolle"></span>)</p>
@@ -116,7 +129,7 @@ select{font:inherit;box-sizing:border-box;width:100%;margin:.3rem 0;padding:.8re
     <ul id="k-liste"></ul>
     <input id="k-bn" placeholder="Neuer Benutzername">
     <input id="k-bc" type="password" placeholder="Zugangscode (mind. 8 Zeichen)" autocomplete="new-password">
-    <select id="k-br"><option value="benutzer">Benutzer</option><option value="admin">Administrator</option></select>
+    <select id="k-br"><option value="benutzer">Benutzer</option><option value="dispo">Disposition (sieht die Karte)</option><option value="admin">Administrator</option></select>
     <button id="k-add">Benutzer hinzufügen</button>
   </div>
   <p id="k-meld"></p>
@@ -157,6 +170,7 @@ select{font:inherit;box-sizing:border-box;width:100%;margin:.3rem 0;padding:.8re
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const BUERO_MAIL = ''; // hier die E-Mail des Büros eintragen
 const DIENST_URL = 'https://script.google.com/macros/s/AKfycbzzmJdmeGVDJFWmWt7lNdBnqzy1DbyLBMoXbrnstROksx953RrgYWuwU-TkDy4eCIBZ/exec'; // HIER die Web-App-Adresse des Statusdienstes eintragen (beginnt mit https://script.google.com/macros/s/ und endet auf /exec)
@@ -164,6 +178,8 @@ const $ = id => document.getElementById(id);
 let auftrag = null, scanner = null, ton = null, bereit = false, aktuell = '', kameraZu = false, kette = Promise.resolve();
 let modus = 'ruesten', tour = [];
 let benutzer = '', bcode = '', rolle = '';
+const dispoRolle = () => rolle === 'admin' || rolle === 'dispo';
+const rollenName = r => ({admin: 'Administrator', dispo: 'Disposition'}[r] || 'Benutzer');
 const FIRMA = 'Feldstrasse 60, 8180 Bülach';
 try { auftrag = JSON.parse(localStorage.getItem('auftrag')); } catch (e) {}
 
@@ -198,16 +214,16 @@ function zeile(p) {
 }
 function zeigen() {
   const frei = !!benutzer;
-  const f = frei && modus === 'fahren', st = frei && modus === 'status', ko = frei && modus === 'konto';
+  const f = frei && modus === 'fahren', st = frei && modus === 'status', ko = frei && modus === 'konto', ka = frei && modus === 'karte' && dispoRolle();
   const a = frei && !!auftrag && modus === 'ruesten';
   document.body.classList.toggle('arbeit', a);
-  $('logo').hidden = $('appname').hidden = frei && (a || f || st || ko);
+  $('logo').hidden = $('appname').hidden = frei && (a || f || st || ko || ka);
   $('login').hidden = frei; $('ub').hidden = !frei;
-  $('oben').hidden = !frei || ko; $('modi').hidden = !frei || a;
+  $('oben').hidden = !frei || ko || ka; $('modi').hidden = !frei || a;
   $('start').hidden = !(frei && modus === 'ruesten' && !auftrag);
-  $('fahrt').hidden = !f; $('status').hidden = !st; $('konto').hidden = !ko;
+  $('fahrt').hidden = !f; $('status').hidden = !st; $('konto').hidden = !ko; $('ort').hidden = !ka; $('m-k').hidden = !(frei && dispoRolle());
   document.body.classList.toggle('fahren', f || st);
-  $('m-r').className = modus === 'ruesten' ? '' : 'zweit'; $('m-f').className = f ? '' : 'zweit'; $('m-s').className = st ? '' : 'zweit';
+  $('m-r').className = modus === 'ruesten' ? '' : 'zweit'; $('m-f').className = f ? '' : 'zweit'; $('m-s').className = st ? '' : 'zweit'; $('m-k').className = ka ? '' : 'zweit';
   $('ub-name').textContent = benutzer;
   $('liste').hidden = $('kopf').hidden = !a;
   $('titel').textContent = a ? [auftrag.nr, auftrag.kunde].filter(Boolean).join(', ') : '';
@@ -216,6 +232,7 @@ function zeigen() {
   if (f) { fahrtZeigen(); return; }
   if (st) { statusZeigen(); return; }
   if (ko) { kontoKopf(); return; }
+  if (ka) { ortZeigen(); return; }
   if (!a) return;
   const sortiert = [...auftrag.pos].sort((x, y) =>
     (x.ist >= x.soll) - (y.ist >= y.soll) || x.ort.localeCompare(y.ort, 'de', {numeric: true}));
@@ -369,7 +386,21 @@ function fzZeigen() {
     return b;
   }));
 }
-function tourSpeichern() { try { localStorage.setItem('tour', JSON.stringify(tour)); } catch (e) {} }
+function tourSpeichern() { try { localStorage.setItem('tour', JSON.stringify(tour)); } catch (e) {} tourSenden(); }
+let tourTimer = null;
+// Die offenen Stopps gehen an den Statusdienst: Grundlage für «nächster Stopp» und Ankunftszeit auf der Karte
+function tourSenden() {
+  if (!fahrzeug || !benutzer || !sUrl()) return;
+  clearTimeout(tourTimer);
+  tourTimer = setTimeout(async () => {
+    const stops = tour.filter(x => x.status === 'offen').map(x => ({nr: x.nr, kunde: x.kunde, adresse: x.strasse + ', ' + x.plz + ' ' + x.ort, lat: x.lat, lon: x.lon}));
+    try { await api('tour', {fahrzeug, stops}); } catch (e) {}
+  }, 1500);
+}
+async function geocodieren(x) {
+  if (x.lon !== undefined) return;
+  try { const c = await geo(x.strasse + ', ' + x.plz + ' ' + x.ort); if (c) { x.lon = c[0]; x.lat = c[1]; tourSpeichern(); } } catch (e) {}
+}
 function modusSetzen(m) {
   modus = m;
   try { localStorage.setItem('modus', m); } catch (e) {}
@@ -378,10 +409,12 @@ function modusSetzen(m) {
   zeigen();
   if (m === 'fahren' ? !kameraZu : (m === 'ruesten' && auftrag && !auftrag.status)) kameraAn();
   if (m === 'status') statusLaden();
+  if (m === 'karte') ortLaden();
 }
 $('m-r').onclick = () => modusSetzen('ruesten');
 $('m-f').onclick = () => modusSetzen('fahren');
 $('m-s').onclick = () => modusSetzen('status');
+$('m-k').onclick = () => modusSetzen('karte');
 async function fahrerScan(text) {
   const zeilen = text.split(/\r?\n/).map(z => z.trim()).filter(Boolean);
   const [nr = '', kunde = '', strasse = '', plz = '', ort = ''] = (zeilen[0] || '').split(';').map(t => t.trim());
@@ -395,7 +428,8 @@ async function fahrerScan(text) {
   if (z.t[2]) return melde(nr + ' ist schon in Fahrzeug ' + (z.fz || '?') + ' geladen (' + z.von[2] + ', ' + datumZeit(z.t[2]).join(' ') + ').', false);
   teil = !!z.teil;
   if (tour.some(x => x.nr === nr)) return;
-  tour.push({nr, kunde, strasse, plz, ort, status: 'offen'});
+  const neu = {nr, kunde, strasse, plz, ort, status: 'offen'};
+  tour.push(neu); geocodieren(neu);
   senden({nr, kunde, stage: 'verladen', an: true, fahrzeug});
   tourSpeichern(); zeigen();
   melde(nr + ' ' + kunde + ' hinzugefügt (' + tour.length + ')' + (teil ? ', Teillieferung!' : ''), true);
@@ -568,6 +602,7 @@ async function anmelden() {
     zeigen(); flush();
     if (modus === 'fahren' ? !kameraZu : modus === 'ruesten' && auftrag && !auftrag.status) kameraAn();
     if (modus === 'status') statusLaden();
+    if (modus === 'karte') ortLaden();
   } catch (e) {
     m.textContent = e.name === 'SyntaxError'
       ? 'Der Statusdienst antwortet nicht richtig. Adresse (muss auf /exec enden) und Bereitstellung prüfen.'
@@ -585,6 +620,55 @@ function abmelden(erzwungen) {
   zeigen();
   if (erzwungen) $('l-meld').textContent = 'Bitte neu anmelden.';
 }
+// ---------- Karte mit den Fahrzeugen ----------
+let karte = null, markerEbene = null, ortDaten = [], ortErst = true;
+function vorZeit(v) {
+  const s = Math.max(0, Math.round((Date.now() - new Date(v).getTime()) / 1000));
+  return s < 60 ? 'vor ' + s + ' s' : s < 3600 ? 'vor ' + Math.round(s / 60) + ' Min.' : 'vor ' + Math.round(s / 3600) + ' Std.';
+}
+async function ortLaden() {
+  if (!benutzer || !dispoRolle() || !sUrl()) return;
+  try {
+    const d = await api('standorte');
+    if (!d.ok) { if (d.fehler === 'Anmeldung') return abmelden(true); throw new Error(d.fehler); }
+    ortDaten = d.fahrzeuge; ortZeigen();
+  } catch (e) { $('ort-stand').textContent = 'Standorte nicht abrufbar: ' + e.message; }
+}
+function ortZeigen() {
+  if (!karte && typeof L !== 'undefined') {
+    karte = L.map('ort-karte').setView([47.52, 8.54], 11);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap-Mitwirkende'}).addTo(karte);
+    markerEbene = L.layerGroup().addTo(karte);
+  }
+  $('ort-stand').textContent = (karte ? '' : 'Karte nicht geladen. ') + 'Aktualisiert: ' + new Date().toLocaleTimeString('de-CH');
+  if (karte) { markerEbene.clearLayers(); setTimeout(() => karte.invalidateSize(), 50); }
+  const punkte = [];
+  $('ort-liste').replaceChildren(...[1, 2, 3, 4, 5, 6].map(n => {
+    const v = ortDaten.find(x => x.fz === String(n)), farbe = FZ_FARBEN[n - 1];
+    const li = document.createElement('li'); li.className = 'sk ortk' + (v ? '' : ' keine'); li.style.borderLeft = '8px solid ' + farbe;
+    const kz = document.createElement('div'); kz.className = 'kz';
+    const bd = document.createElement('span'); bd.className = 'badge'; bd.style.background = farbe; bd.textContent = 'Fahrzeug ' + n;
+    kz.append(bd); li.append(kz);
+    const z = document.createElement('div');
+    if (!v) { z.textContent = 'Noch keine Position empfangen.'; li.append(z); return li; }
+    const alt = Date.now() - new Date(v.empfangen).getTime() > 180000, next = v.stops[0];
+    z.textContent = [vorZeit(v.empfangen) + (alt ? ' (keine aktuelle Position)' : ''), v.tempo !== '' ? Math.round(v.tempo) + ' km/h' : '', v.akku !== '' ? 'Akku ' + Math.round(v.akku) + ' %' : '', v.fahrer ? 'Fahrer: ' + v.fahrer : ''].filter(Boolean).join(', ');
+    li.append(z);
+    const ziel = document.createElement('div');
+    if (next) {
+      const e = document.createElement('span'); e.className = 'eta'; e.textContent = v.eta && !alt ? 'ca. ' + v.eta + ' Min. ' : '';
+      ziel.append(e, document.createTextNode('bis ' + (next.kunde || next.nr) + ', ' + next.adresse + ' (noch ' + v.stops.length + ' Stopp' + (v.stops.length === 1 ? '' : 's') + ')'));
+    } else ziel.textContent = 'Keine offene Tour.';
+    li.append(ziel);
+    if (karte) {
+      punkte.push([v.lat, v.lon]);
+      L.marker([v.lat, v.lon], {icon: L.divIcon({className: '', html: '<div class="fzm' + (alt ? ' alt' : '') + '" style="background:' + farbe + '">' + n + '</div>', iconSize: [30, 30], iconAnchor: [15, 15]})}).addTo(markerEbene);
+      li.onclick = () => karte.setView([v.lat, v.lon], 15);
+    }
+    return li;
+  }));
+  if (karte && punkte.length && ortErst) { karte.fitBounds(punkte, {padding: [30, 30], maxZoom: 14}); ortErst = false; }
+}
 // ---------- Konto und Benutzerverwaltung ----------
 function kMeld(t, ok) { $('k-meld').textContent = t; $('k-meld').style.color = ok ? 'var(--ok)' : 'var(--err)'; }
 const kFehler = {Recht: 'Keine Berechtigung.', Name: 'Name: 3 bis 40 Zeichen (Buchstaben, Ziffern, Leerzeichen).', Code: 'Zugangscode: mindestens 8 Zeichen und anders als bisher.', Vorhanden: 'Diesen Benutzer gibt es schon.', Unbekannt: 'Benutzer nicht gefunden.', Selbst: 'Das geht beim eigenen Konto nicht.'};
@@ -597,7 +681,7 @@ async function kontoAktion(aktion, daten, erfolg) {
   } catch (e) { kMeld('Keine Verbindung.', false); }
 }
 function kontoKopf() {
-  $('k-name').textContent = benutzer; $('k-rolle').textContent = rolle === 'admin' ? 'Administrator' : 'Benutzer';
+  $('k-name').textContent = benutzer; $('k-rolle').textContent = rollenName(rolle);
   $('k-admin').hidden = rolle !== 'admin';
 }
 async function kontoLaden() {
@@ -608,7 +692,7 @@ async function kontoLaden() {
     $('k-liste').replaceChildren(...d.benutzer.map(u => {
       const li = document.createElement('li'); li.className = 'sk';
       const t = document.createElement('div'); t.className = 'art';
-      t.textContent = u.name + (u.rolle === 'admin' ? ' (Administrator)' : '') + (u.aktiv ? '' : ' (gesperrt)');
+      t.textContent = u.name + (u.rolle === 'benutzer' ? '' : ' (' + rollenName(u.rolle) + ')') + (u.aktiv ? '' : ' (gesperrt)');
       const z = document.createElement('div'); z.className = 'aktion';
       if (u.name.toLowerCase() !== benutzer.toLowerCase()) {
         z.append(knopf(u.aktiv ? 'Sperren' : 'Aktivieren', 'zweit', async () => { if (await kontoAktion('benutzer_aktiv', {name: u.name, aktiv: !u.aktiv}, 'Gespeichert.')) kontoLaden(); }));
@@ -788,13 +872,15 @@ $('s-heute').onclick = () => { tagAuto = true; nurOffen = false; $('s-suche').va
 $('s-offen').onclick = () => { nurOffen = !nurOffen; statusZeigen(); };
 setInterval(flush, 30000);
 setInterval(pruefenNeu, POLL_MS);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { flush(); pruefenNeu(); } });
+setInterval(() => { if (modus === 'karte' && benutzer && !document.hidden) ortLaden(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { flush(); pruefenNeu(); if (modus === 'karte') ortLaden(); } });
 addEventListener('online', flush);
 try {
   const m = localStorage.getItem('modus');
-  modus = m === 'fahren' || m === 'status' ? m : 'ruesten';
+  modus = m === 'fahren' || m === 'status' || m === 'karte' ? m : 'ruesten';
   benutzer = localStorage.getItem('bname') || ''; bcode = localStorage.getItem('bcode') || ''; rolle = localStorage.getItem('brolle') || 'benutzer';
   if (!bcode) benutzer = '';
+  if (modus === 'karte' && !dispoRolle()) modus = 'ruesten';
   queue = JSON.parse(localStorage.getItem('queue')) || [];
   tour = JSON.parse(localStorage.getItem('tour')) || [];
   fahrzeug = localStorage.getItem('fz') || '';
@@ -803,6 +889,7 @@ zeigen();
 if (benutzer) {
   if (modus === 'fahren' ? !kameraZu : modus === 'ruesten' && auftrag && !auftrag.status) kameraAn();
   if (modus === 'status') statusLaden();
+  if (modus === 'karte') ortLaden();
   if (sUrl()) post({aktion: 'login', benutzer, code: bcode}).then(d => {
     if (!d.ok && d.fehler === 'Anmeldung') abmelden(true); else if (d.ok) { rolle = d.rolle; sitzungSpeichern(); }
   }).catch(() => {});
