@@ -156,6 +156,60 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline-color:var(-
 .auge{position:absolute;right:.2rem;top:50%;transform:translateY(-50%);width:2.8rem;height:2.6rem;margin:0;padding:0;border:0;background:none;color:var(--mut);display:grid;place-items:center}
 .auge svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .auge[aria-pressed=true]{color:var(--rot)}
+
+/* ===== Grosser Bildschirm (PC): Status und Karte nutzen die ganze Breite ===== */
+@media (min-width:1000px){
+  body.breit{max-width:105rem;padding:0 2.2rem 3rem;display:grid;grid-template-columns:36rem 1fr;column-gap:2rem;align-items:start;grid-auto-rows:auto}
+  body.breit>*{grid-column:1/-1}
+  body.breit #logo{max-width:18rem;margin:1rem 0 .4rem;padding:.9rem}
+  body.breit #appname{display:none}
+  body.breit #ub{grid-column:2;grid-row:1;align-self:center;justify-content:flex-end;gap:1rem;margin:1rem 0 0}
+  body.breit #modi{grid-column:1;grid-row:1;align-self:center;margin:1rem 0 .6rem}
+  body.breit #oben{position:static;padding:0}
+  body.breit #titel{font-size:1.4rem;margin:.6rem 0}
+  body.breit #status{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+  body.breit #status>*{margin:0}
+  body.breit #s-suche{flex:1 1 22rem;max-width:30rem}
+  body.breit .tagz{width:19rem}
+  body.breit #status .zwei{width:22rem}
+  body.breit #s-neu{width:11rem}
+  body.breit #status>p{flex:1 1 100%;color:var(--mut)}
+  body.breit #s-liste{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(25rem,1fr));gap:1rem;align-items:start;margin:.4rem 0}
+  body.breit #s-liste>li{margin:0}
+  body.breit #s-liste .stat{font-size:.85rem}
+  body.breit #s-liste .stat small{font-size:.76rem}
+  body.breit #ort-karte{height:68vh}
+  body.breit #ort-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(22rem,1fr));gap:1rem}
+}
+@media (min-width:1700px){body.breit #s-liste{grid-template-columns:repeat(auto-fill,minmax(27rem,1fr))}}
+
+/* ===== Bestellung ansehen ===== */
+#detail{position:fixed;inset:0;z-index:50;background:rgba(10,14,18,.6);display:flex;align-items:flex-end;justify-content:center}
+#d-box{background:var(--bg);color:var(--ink);width:100%;max-height:92vh;overflow:auto;border-radius:10px 10px 0 0;padding:1rem .9rem 1.4rem;box-sizing:border-box;border-top:6px solid var(--rot)}
+#d-kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+#d-kunde{font-family:var(--kopf);font-size:1.3rem;overflow-wrap:anywhere}
+#d-zu{width:auto;margin:0;padding:.4rem .9rem}
+.d-adr{margin:.6rem 0;font-weight:700}
+.d-adr a{font-weight:700;margin-left:.5rem;color:var(--rot)}
+.d-fort{margin:.6rem 0;font-weight:700}
+.d-balken{height:.7rem;background:var(--linie);border-radius:2px;overflow:hidden;margin-top:.3rem}
+.d-balken i{display:block;height:100%;background:var(--ok)}
+.d-tab{width:100%;border-collapse:collapse;margin-top:.5rem}
+.d-tab th{text-align:left;font-size:.8rem;color:var(--mut);font-weight:700;padding:.3rem .4rem;border-bottom:2px solid var(--ink)}
+.d-tab td{padding:.5rem .4rem;border-bottom:1px solid var(--linie);vertical-align:top}
+.d-tab .ort{display:inline-block;padding:.2rem .5rem;font-size:.9rem}
+.d-tab .anz{text-align:right;white-space:nowrap;font-family:var(--kopf)}
+.d-tab tr.voll .anz{color:var(--ok)}.d-tab tr.fehlt .anz{color:var(--err)}
+.d-tab small{display:block;color:var(--mut);font-weight:500}
+.d-leer{padding:1rem 0;color:var(--mut)}
+.d-st{margin:.4rem 0;font-size:.9rem;color:var(--mut)}
+#s-liste .kz{cursor:pointer}
+.bbtn{margin-right:.4rem}
+@media (min-width:1000px){
+  #detail{align-items:center}
+  #d-box{width:46rem;max-height:86vh;border-radius:3px;padding:1.4rem 1.6rem 1.8rem}
+  #d-kunde{font-size:1.6rem}
+}
 </style>
 </head>
 <body>
@@ -218,6 +272,13 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline-color:var(-
   <p><small id="s-stand"></small><br><b id="s-aelter"></b></p>
   <ul id="s-liste"></ul>
 </section>
+
+<div id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="d-kunde">
+  <div id="d-box">
+    <div id="d-kopf"><div><div id="d-kunde"></div><small id="d-nr"></small></div><button id="d-zu" class="zweit" aria-label="Schliessen">✕</button></div>
+    <div id="d-inhalt"></div>
+  </div>
+</div>
 
 <section id="fahrt" hidden>
   <div id="fz" class="fz"></div>
@@ -296,6 +357,7 @@ function zeigen() {
   $('start').hidden = !(frei && modus === 'ruesten' && !auftrag);
   $('fahrt').hidden = !f; $('status').hidden = !st; $('konto').hidden = !ko; $('ort').hidden = !ka; $('m-k').hidden = !(frei && dispoRolle());
   document.body.classList.toggle('fahren', f || st);
+  document.body.classList.toggle('breit', st || ka);
   $('m-r').className = modus === 'ruesten' ? '' : 'zweit'; $('m-f').className = f ? '' : 'zweit'; $('m-s').className = st ? '' : 'zweit'; $('m-k').className = ka ? '' : 'zweit';
   $('ub-name').textContent = benutzer;
   $('liste').hidden = $('kopf').hidden = !a;
@@ -331,7 +393,7 @@ function zeigen() {
 
 async function laden(text) {
   const zeilen = text.split(/\r?\n/).map(z => z.trim()).filter(Boolean);
-  const [nr = '', kunde = ''] = (zeilen.shift() || '').split(';').map(t => t.trim());
+  const [nr = '', kunde = '', strasse = '', plz = '', ort = ''] = (zeilen.shift() || '').split(';').map(t => t.trim());
   const pos = [];
   for (const z of zeilen) {
     const [art, menge, ort, name = ''] = z.split(';').map(t => t.trim());
@@ -353,10 +415,21 @@ async function laden(text) {
   } catch (e) { hinweis = ' (offline, Doppelbearbeitung nicht geprüft)'; }
   auftrag = {nr, kunde, pos, status: ''};
   aktuell = '';
+  senden({aktion: 'positionen', nr, kunde, strasse, plz, ort, pos: pos.map(p => ({art: p.art, soll: p.soll, ort: p.ort, name: p.name}))});
   speichern(); zeigen(); melde(pos.length + ' Positionen geladen' + hinweis, true);
   kameraAus(); if (!kameraZu) kameraAn();
 }
 
+let fortTimer = null;
+function fortschrittPlanen() { clearTimeout(fortTimer); fortTimer = setTimeout(fortschrittSenden, 2500); }
+function fortschrittSenden() {
+  clearTimeout(fortTimer);
+  if (!auftrag) return;
+  const ist = {}; auftrag.pos.forEach(p => { ist[p.art] = p.ist; });
+  const start = sendet ? 1 : 0; // die Meldung, die gerade unterwegs ist, bleibt
+  queue = queue.filter((q, i) => i < start || !(q.aktion === 'fortschritt' && q.nr === auftrag.nr));
+  senden({aktion: 'fortschritt', nr: auftrag.nr, ist});
+}
 function pruefe(code) {
   code = code.trim();
   if (!code || !auftrag || auftrag.status) return;
@@ -366,7 +439,7 @@ function pruefe(code) {
   if (p.ist >= p.soll) return melde('Zu viel! ' + code + ' ist schon vollständig.', false);
   p.ist++;
   (auftrag.verlauf = auftrag.verlauf || []).push(p.art);
-  speichern(); zeigen();
+  speichern(); zeigen(); fortschrittPlanen();
   melde(offen().length ? code + ': ' + p.ist + ' von ' + p.soll : 'Alles gefunden. Jetzt abschliessen.', true);
 }
 
@@ -421,12 +494,13 @@ $('code').onkeydown = e => {
 $('zurueck').onclick = () => {
   const art = aktuell = auftrag.verlauf.pop();
   auftrag.pos.find(p => p.art === art).ist--;
-  speichern(); zeigen(); melde('Rückgängig: ' + art, true);
+  speichern(); zeigen(); fortschrittPlanen(); melde('Rückgängig: ' + art, true);
 };
 $('ende').onclick = () => {
   const fehlt = offen().length;
   if (fehlt && !confirm(fehlt + ' Positionen unvollständig. Als Teillieferung abschliessen?')) return;
   kameraAus();
+  fortschrittSenden();
   auftrag.status = fehlt ? 'Teillieferung' : 'Komplett';
   auftrag.ruester = benutzer;
   auftrag.zeit = new Date().toLocaleString('de-CH');
@@ -880,6 +954,7 @@ function tourenBauen(tagK, heute) {
     m.forEach(o => {
       const z = document.createElement('div'); z.className = 'tstop';
       z.textContent = (o.t[3] ? '✓ ' : '🚚 ') + (o.kunde || o.nr) + ' (' + o.nr + ') – ' + (o.t[3] ? 'geliefert ' + datumZeit(o.t[3]).join(' ') : 'unterwegs seit ' + datumZeit(o.t[2])[1]);
+      z.style.cursor = 'pointer'; z.onclick = () => detailZeigen(o);
       li.append(z);
     });
     if (offen && String(tt) === String(tagZahl(heute))) {
@@ -930,7 +1005,7 @@ function statusZeigen() {
     const k = document.createElement('div'); k.className = 'art';
     k.textContent = o.kunde || o.nr;
     const sm = document.createElement('small'); sm.textContent = o.nr; k.append(sm);
-    const kz = document.createElement('div'); kz.className = 'kz'; kz.append(k);
+    const kz = document.createElement('div'); kz.className = 'kz'; kz.append(k); kz.onclick = () => detailZeigen(o);
     if (farbe) {
       const bd = document.createElement('span'); bd.className = 'badge'; bd.style.background = farbe;
       bd.textContent = 'Fahrzeug ' + o.fz + (o.tour ? ', Tour ' + o.tour : ''); kz.append(bd);
@@ -958,7 +1033,8 @@ function statusZeigen() {
     });
     li.append(g);
     const vb = knopf(verlaeufe.has(o.nr) ? 'Verlauf ausblenden' : 'Verlauf', 'zweit vbtn', () => { verlaeufe.has(o.nr) ? verlaeufe.delete(o.nr) : verlaeufe.add(o.nr); statusZeigen(); });
-    li.append(vb);
+    const bb = knopf('Bestellung', 'zweit vbtn bbtn', () => detailZeigen(o));
+    li.append(bb, vb);
     if (verlaeufe.has(o.nr)) {
       const vl = document.createElement('div'); vl.className = 'verl';
       const eintraege = protokoll.filter(e => String(e[2]).trim() === o.nr).sort((a, b) => new Date(a[0]) - new Date(b[0]));
@@ -973,6 +1049,59 @@ function statusZeigen() {
     return li;
   }));
 }
+
+const detailCache = new Map();
+function detailZu() { $('detail').hidden = true; }
+async function detailZeigen(o) {
+  $('d-kunde').textContent = o.kunde || o.nr; $('d-nr').textContent = 'Lieferschein ' + o.nr;
+  const inh = $('d-inhalt'); inh.replaceChildren();
+  const info = document.createElement('div'); info.className = 'd-st';
+  const namen = ['Eingang', 'Gerüstet', 'Im Lieferwagen', 'Ausgeliefert'];
+  info.textContent = o.t.map((v, i) => namen[i] + ': ' + (v ? datumZeit(v).join(' ') : '–')).join(' | ') + (o.fz ? ' | Fahrzeug ' + o.fz + (o.tour ? ', Tour ' + o.tour : '') : '');
+  inh.append(info);
+  const warte = document.createElement('div'); warte.className = 'd-leer'; warte.textContent = 'Lädt …'; inh.append(warte);
+  $('detail').hidden = false; $('d-zu').focus();
+  let d = detailCache.get(o.nr);
+  if (!d || Date.now() - d.t > 60000) {
+    try { d = {t: Date.now(), v: await api('details', {nr: o.nr})}; if (d.v.ok) detailCache.set(o.nr, d); }
+    catch (e) { warte.textContent = 'Die Bestellung ist gerade nicht abrufbar. Bitte nochmals versuchen.'; return; }
+  }
+  const v = d.v;
+  if (!v.ok) { warte.textContent = v.fehler === 'Aktion' ? 'Der Statusdienst kennt diese Funktion noch nicht. Bitte den neuen Google-Code einspielen.' : 'Fehler: ' + v.fehler; return; }
+  if ($('d-nr').textContent !== 'Lieferschein ' + o.nr || $('detail').hidden) return;
+  warte.remove();
+  if (!v.gefunden) {
+    const l = document.createElement('div'); l.className = 'd-leer';
+    l.textContent = 'Für diesen Auftrag sind keine Artikel gespeichert. Das ist der Fall bei Aufträgen vor dieser Funktion oder bei Aufträgen, die ohne Scannen angelegt wurden.';
+    return inh.append(l);
+  }
+  const adr = [v.strasse, [v.plz, v.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  if (adr) {
+    const a = document.createElement('div'); a.className = 'd-adr'; a.append(adr + ' ');
+    const m = document.createElement('a'); m.textContent = 'In Karte öffnen'; m.target = '_blank'; m.rel = 'noopener';
+    m.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(adr); a.append(m); inh.append(a);
+  }
+  const pos = v.pos || [], soll = pos.reduce((a, p) => a + p.soll, 0), ist = pos.reduce((a, p) => a + p.ist, 0), voll = pos.filter(p => p.ist >= p.soll).length;
+  const f = document.createElement('div'); f.className = 'd-fort';
+  f.textContent = o.t[1] ? (voll === pos.length ? 'Alles gerüstet (' + ist + ' von ' + soll + ' Stück)' : 'Gerüstet mit Lücken: ' + voll + ' von ' + pos.length + ' Positionen komplett (' + ist + ' von ' + soll + ' Stück)')
+    : 'Rüst-Fortschritt: ' + voll + ' von ' + pos.length + ' Positionen komplett (' + ist + ' von ' + soll + ' Stück)';
+  const bal = document.createElement('div'); bal.className = 'd-balken'; const bi = document.createElement('i'); bi.style.width = (soll ? Math.round(ist / soll * 100) : 0) + '%'; bal.append(bi); f.append(bal);
+  inh.append(f);
+  const tab = document.createElement('table'); tab.className = 'd-tab';
+  const th = document.createElement('tr'); ['Lagerort', 'Artikel', 'gerüstet'].forEach((t, i) => { const c = document.createElement('th'); c.textContent = t; if (i === 2) c.style.textAlign = 'right'; th.append(c); }); tab.append(th);
+  pos.forEach(p => {
+    const tr = document.createElement('tr'); tr.className = p.ist >= p.soll ? 'voll' : (o.t[1] ? 'fehlt' : '');
+    const c1 = document.createElement('td'), sp = document.createElement('span'); sp.className = 'ort'; sp.textContent = p.ort; c1.append(sp);
+    const c2 = document.createElement('td'); c2.textContent = p.art; if (p.name) { const sm = document.createElement('small'); sm.textContent = p.name; c2.append(sm); }
+    const c3 = document.createElement('td'); c3.className = 'anz'; c3.textContent = (p.ist >= p.soll ? '✓ ' : '') + p.ist + ' / ' + p.soll;
+    tr.append(c1, c2, c3); tab.append(tr);
+  });
+  inh.append(tab);
+  if (v.archiv) { const l = document.createElement('div'); l.className = 'd-st'; l.textContent = 'Aus dem Archiv.'; inh.append(l); }
+}
+$('d-zu').onclick = detailZu;
+$('detail').onclick = e => { if (e.target === $('detail')) detailZu(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('detail').hidden) detailZu(); });
 $('s-neu').onclick = statusLaden;
 $('s-suche').oninput = statusZeigen;
 $('s-tag').onchange = () => { if ($('s-tag').value && $('s-tag').value >= $('s-tag').min && $('s-tag').value <= $('s-tag').max) { tag = $('s-tag').value; tagAuto = tag === tagKey(Date.now()); nurOffen = false; statusZeigen(); } };
