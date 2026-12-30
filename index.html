@@ -233,6 +233,23 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline-color:var(-
 }
 #s-liste .kz{cursor:pointer}
 .bbtn{margin-right:.4rem}
+
+/* Fahren: gerüstet, aber noch nicht gescannt */
+.bz{margin:.6rem 0;border:2px solid var(--ink);border-radius:3px;background:var(--card);overflow:hidden}
+.bz-kopf{padding:.7rem .9rem}
+.bz-kopf b{font-family:var(--kopf);font-weight:400;font-size:1.15rem;display:block}
+.bz-kopf small{font-weight:700}
+.bz-kopf.warn{background:var(--warn);color:#111}
+.bz-kopf.gut{background:var(--ok);color:#fff}
+.bz-zeile{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.6rem .9rem;border-top:1px solid var(--linie)}
+.bz-zeile b{display:block}.bz-zeile small{color:var(--mut);font-weight:500}
+.bz button.klein{width:auto;margin:0;padding:.45rem .7rem;font-size:.85rem;white-space:nowrap}
+.bz>button.klein{display:block;margin:.5rem .9rem}
+
+.zr-kopf{background:var(--ink)!important;color:var(--bg)!important}
+.zr-kopf small{font-weight:500}
+.zr.lang b{color:var(--err)}
+.zr-b{background:var(--warn)!important;color:#111!important;white-space:normal;text-align:right;max-width:11rem}
 </style>
 </head>
 <body>
@@ -260,6 +277,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline-color:var(-
   <button id="qr">Lieferschein-QR-Code scannen</button>
   <textarea id="text" rows="4" placeholder="Oder mit dem Handscanner hier scannen"></textarea>
   <button id="laden" class="zweit">Text laden</button>
+  <div id="r-zu"></div>
 </section>
 
 <section id="ort" hidden>
@@ -305,6 +323,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline-color:var(-
 
 <section id="fahrt" hidden>
   <div id="fz" class="fz"></div>
+  <div id="f-bereit"></div>
   <ul id="stops"></ul>
   <button id="f-calc">Beste Tour berechnen</button>
   <textarea id="f-text" rows="3" placeholder="Handscanner: Lieferschein-QR hier scannen"></textarea>
@@ -378,6 +397,7 @@ function zeigen() {
   $('login').hidden = frei; $('ub').hidden = !frei;
   $('oben').hidden = !frei || ko || ka; $('modi').hidden = !frei || a;
   $('start').hidden = !(frei && modus === 'ruesten' && !auftrag);
+  if (!$('start').hidden) zuRuestenZeigen();
   $('fahrt').hidden = !f; $('status').hidden = !st; $('konto').hidden = !ko; $('ort').hidden = !ka; $('m-k').hidden = !(frei && dispoRolle());
   document.body.classList.toggle('fahren', f || st);
   document.body.classList.toggle('breit', st || ka);
@@ -582,7 +602,7 @@ function modusSetzen(m) {
   kameraAus();
   zeigen();
   if (m === 'fahren' ? !kameraZu : (m === 'ruesten' && auftrag && !auftrag.status)) kameraAn();
-  if (m === 'status') statusLaden();
+  if (m === 'status' || m === 'fahren' || (m === 'ruesten' && !auftrag)) statusLaden();
   if (m === 'karte') ortLaden();
 }
 $('m-r').onclick = () => modusSetzen('ruesten');
@@ -612,11 +632,60 @@ function knopf(text, klasse, fn) {
   const b = document.createElement('button');
   b.textContent = text; b.className = klasse; b.onclick = fn; return b;
 }
+// Nicht gescannte, aber gerüstete Lieferscheine: so sieht der Fahrer, ob er alles mitgenommen hat
+// Rüsten: bestellte, noch nicht gerüstete Aufträge (kommen später direkt aus dem ERP)
+let zrErstLaden = false;
+function zuRuestenZeigen() {
+  const box = $('r-zu'), jetzt = Date.now();
+  if (!zrErstLaden && !standNr && benutzer) { zrErstLaden = true; statusLaden(); }
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+  const liste = stand.filter(o => o.t[0] && !o.t[1]).sort((a, b) => new Date(a.t[0]) - new Date(b.t[0]));
+  if (!liste.length) { box.replaceChildren(); return; }
+  const kasten = el('div', 'bz'), kopf = el('div', 'bz-kopf gut zr-kopf');
+  kopf.append(el('b', '', 'Zu rüsten: ' + liste.length), el('small', '', 'Der älteste Auftrag steht oben. Gerüstet gilt er erst nach dem Scannen.'));
+  kasten.append(kopf);
+  liste.forEach(o => {
+    const min = Math.max(0, Math.round((jetzt - new Date(o.t[0]).getTime()) / 60000));
+    const warte = min < 60 ? min + ' Min.' : Math.floor(min / 60) + ' Std. ' + (min % 60) + ' Min.';
+    const c = o.claim.split('|'), belegt = c[0] && jetzt - Number(c[1]) < 60 * 60000;
+    const z = el('div', 'bz-zeile zr' + (min >= 60 ? ' lang' : '')), tx = el('div');
+    tx.append(el('b', '', o.kunde || o.nr), el('small', '', o.nr + ', bestellt ' + datumZeit(o.t[0])[1] + ', wartet ' + warte));
+    z.append(tx);
+    z.append(belegt ? el('span', 'badge zr-b', 'Wird gerüstet von ' + c[0]) : knopf('Ansehen', 'zweit klein', () => detailZeigen(o)));
+    z.style.cursor = 'pointer'; z.onclick = e => { if (!e.target.closest('button')) detailZeigen(o); };
+    kasten.append(z);
+  });
+  box.replaceChildren(kasten);
+}
+const fremdLesen = () => { try { const d = JSON.parse(localStorage.getItem('fremd') || '{}'); return d.tag === tagKey(new Date()) ? d.nrs : []; } catch (e) { return []; } };
+const fremdSpeichern = nrs => { try { localStorage.setItem('fremd', JSON.stringify({tag: tagKey(new Date()), nrs})); } catch (e) {} };
+function bereitZeigen(offen) {
+  const box = $('f-bereit'), imTour = new Set(tour.map(x => x.nr)), fremd = fremdLesen();
+  if (!stand.length && !standNr) { box.replaceChildren(); return; }
+  const alle = stand.filter(o => o.t[1] && !o.t[2] && !o.t[3] && !imTour.has(o.nr)).sort((a, b) => new Date(a.t[1]) - new Date(b.t[1]));
+  const fehlt = alle.filter(o => !fremd.includes(o.nr)), aus = alle.length - fehlt.length;
+  const gescannt = offen.length, gesamt = gescannt + fehlt.length;
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+  const kopf = el('div', 'bz-kopf ' + (fehlt.length ? 'warn' : 'gut'));
+  kopf.append(el('b', '', fehlt.length ? 'Noch nicht gescannt: ' + fehlt.length : 'Alles gescannt'),
+    el('small', '', gescannt + ' von ' + gesamt + ' gerüsteten Lieferscheinen in deiner Tour'));
+  const kasten = el('div', 'bz'); kasten.append(kopf);
+  fehlt.forEach(o => {
+    const z = el('div', 'bz-zeile'), tx = el('div');
+    const heute = tagKey(o.t[1]) === tagKey(new Date());
+    tx.append(el('b', '', o.kunde || o.nr), el('small', '', o.nr + ', gerüstet ' + (heute ? '' : datumZeit(o.t[1])[0] + ' ') + datumZeit(o.t[1])[1] + (o.teil ? ', Teillieferung' : '')));
+    z.append(tx, knopf('Nicht meine', 'zweit klein', () => { fremdSpeichern([...fremd, o.nr]); zeigen(); }));
+    kasten.append(z);
+  });
+  if (aus) kasten.append(knopf(aus + ' ausgeblendet, wieder zeigen', 'zweit klein', () => { fremdSpeichern([]); zeigen(); }));
+  box.replaceChildren(kasten);
+}
 function fahrtZeigen() {
   const offen = tour.filter(x => x.status === 'offen');
   const fertig = tour.length - offen.length;
   fzZeigen();
   $('titel').textContent = (fahrzeug ? 'Fahrzeug ' + fahrzeug + ': ' : 'Fahrzeug wählen! ') + (tour.length ? 'Tour ' + fertig + ' von ' + tour.length + ' ausgeliefert' : 'Tour noch leer');
+  bereitZeigen(offen);
   $('stops').replaceChildren(...[...offen, ...tour.filter(x => x.status !== 'offen')].map(x => {
     const li = document.createElement('li');
     li.className = 'stop' + (x.status === 'fertig' ? ' fertig' : x === offen[0] ? ' naechster' : '');
@@ -914,12 +983,12 @@ async function statusLaden() {
     standNr = d.stand; letzterVoll = Date.now();
     stand = d.zeilen.map(zuAuftrag); protokoll = d.protokoll || [];
     $('s-stand').textContent = 'Aktualisiert: ' + new Date().toLocaleTimeString('de-CH');
-    statusZeigen();
+    if (modus === 'status') statusZeigen(); else zeigen();
   } catch (e) { melde('Status nicht abrufbar: ' + e.message, false); }
 }
 // Kleine Anfrage «Gibt es etwas Neues?»: die ganze Liste wird nur bei einer Änderung geladen
 async function pruefenNeu() {
-  if (pruefend || modus !== 'status' || !benutzer || document.hidden) return;
+  if (pruefend || (modus !== 'status' && modus !== 'fahren' && !(modus === 'ruesten' && !auftrag)) || !benutzer || document.hidden) return;
   pruefend = true;
   try {
     const d = await api('neues');
