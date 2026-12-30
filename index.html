@@ -139,6 +139,23 @@ li.fertig{border-color:var(--ok)}
 .tourkarte button{background:none;color:var(--bg);border-color:rgba(255,255,255,.55);margin-top:.6rem}
 @media (prefers-color-scheme:dark){.tourkarte{background:#242d34!important;color:#eef1f3!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Hausfarbe Rot statt Gelb */
+:root{--rot:#bf1e1e;--rot-hell:#ff6a5e;--warn:#ffd400}
+@media (prefers-color-scheme:dark){:root{--rot:#d9332b}}
+.inarb,.man{background:var(--warn);color:#111}
+.ort{background:var(--rot);color:#fff;border:2px solid #12171c}
+#logo{border-bottom-color:var(--rot)}
+#modi button:not(.zweit){background:var(--rot);color:#fff}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline-color:var(--rot)}
+.stop.naechster{border-color:var(--rot)}
+.tourkarte{border-left-color:var(--rot)}
+.tourkarte .art small{color:var(--rot-hell)}
+.pw{position:relative}
+.pw input{padding-right:3.2rem}
+.auge{position:absolute;right:.2rem;top:50%;transform:translateY(-50%);width:2.8rem;height:2.6rem;margin:0;padding:0;border:0;background:none;color:var(--mut);display:grid;place-items:center}
+.auge svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.auge[aria-pressed=true]{color:var(--rot)}
 </style>
 </head>
 <body>
@@ -991,6 +1008,19 @@ if (benutzer) {
     if (!d.ok && d.fehler === 'Anmeldung') abmelden(true); else if (d.ok) { rolle = d.rolle; sitzungSpeichern(); }
   }).catch(() => {});
 }
+
+// Auge im Zugangscode-Feld: gedrückt halten ist nicht nötig, einmal tippen zeigt, nochmal tippen versteckt
+(() => {
+  const offen = '<svg viewBox="0 0 24 24"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const zu = '<svg viewBox="0 0 24 24"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
+  document.querySelectorAll('input[type=password]').forEach(inp => {
+    const w = document.createElement('div'); w.className = 'pw';
+    inp.parentNode.insertBefore(w, inp); w.append(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'auge';
+    const set = an => { inp.type = an ? 'text' : 'password'; b.innerHTML = an ? zu : offen; b.setAttribute('aria-pressed', an); b.setAttribute('aria-label', an ? 'Zugangscode verbergen' : 'Zugangscode anzeigen'); };
+    b.onclick = () => set(inp.type === 'password'); set(false); w.append(b);
+  });
+})();
 </script>
 </body>
 </html>
