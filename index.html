@@ -184,32 +184,55 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline-color:var(-
 @media (min-width:1700px){body.breit #s-liste{grid-template-columns:repeat(auto-fill,minmax(27rem,1fr))}}
 
 /* ===== Bestellung ansehen ===== */
-#detail{position:fixed;inset:0;z-index:50;background:rgba(10,14,18,.6);display:flex;align-items:flex-end;justify-content:center}
-#d-box{background:var(--bg);color:var(--ink);width:100%;max-height:92vh;overflow:auto;border-radius:10px 10px 0 0;padding:1rem .9rem 1.4rem;box-sizing:border-box;border-top:6px solid var(--rot)}
-#d-kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
-#d-kunde{font-family:var(--kopf);font-size:1.3rem;overflow-wrap:anywhere}
-#d-zu{width:auto;margin:0;padding:.4rem .9rem}
-.d-adr{margin:.6rem 0;font-weight:700}
-.d-adr a{font-weight:700;margin-left:.5rem;color:var(--rot)}
-.d-fort{margin:.6rem 0;font-weight:700}
-.d-balken{height:.7rem;background:var(--linie);border-radius:2px;overflow:hidden;margin-top:.3rem}
+#detail{position:fixed;inset:0;z-index:50;background:rgba(10,14,18,.62);display:flex;align-items:flex-end;justify-content:center}
+#d-box{background:var(--bg);color:var(--ink);width:100%;max-height:94vh;overflow:auto;border-radius:10px 10px 0 0;padding:1rem .8rem 1.6rem;box-sizing:border-box;border-top:6px solid var(--rot)}
+#d-kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:.8rem}
+#d-kunde{font-family:var(--kopf);font-size:1.5rem;line-height:1.15;overflow-wrap:anywhere}
+#d-nr{color:var(--mut);font-weight:700;font-size:1rem}
+#d-zu{width:auto;margin:0;padding:.5rem 1rem;font-size:1.1rem}
+#d-inhalt{display:grid;gap:.8rem}
+.d-links,.d-rechts{display:grid;gap:.8rem;align-content:start;min-width:0}
+.d-card{background:var(--card);border:1px solid var(--linie);border-radius:3px;padding:.9rem 1rem}
+.d-h{font-family:var(--kopf);font-weight:400;font-size:1rem;margin:0 0 .6rem;padding-bottom:.4rem;border-bottom:2px solid var(--ink)}
+.d-adr{font-weight:700;font-size:1.1rem}
+.d-karte{display:inline-block;margin-top:.6rem;padding:.55rem .9rem;border-radius:3px;font-weight:700;text-decoration:none}
+.d-st{display:grid;grid-template-columns:2.3rem 1fr;gap:.7rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--linie)}
+.d-st:last-of-type{border-bottom:0}
+.d-st .pkt{margin:0;box-shadow:none}
+.d-st small{display:block;color:var(--mut);font-weight:500}
+.d-st b{font-size:1rem}
+.d-st:not(.ja) b{color:var(--mut)}
+.d-card .badge{display:inline-block;margin-top:.6rem}
+.d-gross{font-family:var(--kopf);font-size:1.8rem;line-height:1.1}
+.d-balken{height:1rem;background:var(--linie);border-radius:2px;overflow:hidden;margin:.6rem 0 .4rem}
 .d-balken i{display:block;height:100%;background:var(--ok)}
-.d-tab{width:100%;border-collapse:collapse;margin-top:.5rem}
-.d-tab th{text-align:left;font-size:.8rem;color:var(--mut);font-weight:700;padding:.3rem .4rem;border-bottom:2px solid var(--ink)}
-.d-tab td{padding:.5rem .4rem;border-bottom:1px solid var(--linie);vertical-align:top}
-.d-tab .ort{display:inline-block;padding:.2rem .5rem;font-size:.9rem}
-.d-tab .anz{text-align:right;white-space:nowrap;font-family:var(--kopf)}
-.d-tab tr.voll .anz{color:var(--ok)}.d-tab tr.fehlt .anz{color:var(--err)}
-.d-tab small{display:block;color:var(--mut);font-weight:500}
-.d-leer{padding:1rem 0;color:var(--mut)}
-.d-st{margin:.4rem 0;font-size:.9rem;color:var(--mut)}
-#s-liste .kz{cursor:pointer}
-.bbtn{margin-right:.4rem}
+.d-klein{color:var(--mut);font-weight:700}
+.d-art{display:grid;grid-template-columns:4.6rem 1fr auto;gap:.8rem;align-items:center;padding:.7rem 0;border-bottom:1px solid var(--linie)}
+.d-art:last-child{border-bottom:0}
+.d-art .ort{padding:.4rem .2rem;font-size:1.1rem}
+.d-an b{font-size:1.1rem;overflow-wrap:anywhere}
+.d-an small{display:block;color:var(--mut);font-weight:500;font-size:.95rem}
+.d-anz{font-family:var(--kopf);font-size:1.4rem;white-space:nowrap}
+.d-art.voll .d-anz{color:var(--ok)}.d-art.fehlt .d-anz{color:var(--err)}
+.d-leer{padding:1rem;background:var(--card);border:1px solid var(--linie);border-radius:3px;font-weight:700}
+.d-leer.fehler{border-left:6px solid var(--err)}
 @media (min-width:1000px){
   #detail{align-items:center}
-  #d-box{width:46rem;max-height:86vh;border-radius:3px;padding:1.4rem 1.6rem 1.8rem}
-  #d-kunde{font-size:1.6rem}
+  #d-box{width:min(74rem,94vw);max-height:92vh;border-radius:3px;padding:1.6rem 2rem 2rem}
+  #d-kunde{font-size:2.2rem}
+  #d-nr{font-size:1.2rem}
+  #d-inhalt{grid-template-columns:23rem minmax(0,1fr);gap:1.4rem}
+  .d-card{padding:1.1rem 1.3rem}
+  .d-h{font-size:1.1rem}
+  .d-gross{font-size:2.4rem}
+  .d-art{grid-template-columns:6rem 1fr auto;padding:.9rem 0}
+  .d-art .ort{font-size:1.3rem;padding:.5rem .2rem}
+  .d-an b{font-size:1.3rem}
+  .d-an small{font-size:1.05rem}
+  .d-anz{font-size:1.8rem}
 }
+#s-liste .kz{cursor:pointer}
+.bbtn{margin-right:.4rem}
 </style>
 </head>
 <body>
@@ -466,7 +489,11 @@ function kameraAn() {
       const hoch = modus !== 'ruesten' ? 170 : (auftrag ? 130 : 220);
       await s.start({facingMode: 'environment'}, {
         fps: 10,
-        qrbox: (w, h) => { const q = Math.max(50, Math.floor(Math.min(w * .9, h * .9, $('rahmen').clientHeight * .92 || hoch, 340))); return {width: q, height: q}; }
+        qrbox: (w, h) => {
+          // Quadratisch nur für den QR-Code des Lieferscheins, Artikel-Barcodes bleiben rechteckig
+          if (modus === 'fahren' || !auftrag) { const q = Math.max(50, Math.floor(Math.min(w * .9, h * .9, $('rahmen').clientHeight * .92 || hoch, 340))); return {width: q, height: q}; }
+          return {width: Math.floor(Math.min(w * .9, 340)), height: Math.floor(Math.min(h * .9, hoch))};
+        }
       }, t => {
         if (!bereit) return;
         scharf(false);
@@ -1055,11 +1082,20 @@ function detailZu() { $('detail').hidden = true; }
 async function detailZeigen(o) {
   $('d-kunde').textContent = o.kunde || o.nr; $('d-nr').textContent = 'Lieferschein ' + o.nr;
   const inh = $('d-inhalt'); inh.replaceChildren();
-  const info = document.createElement('div'); info.className = 'd-st';
-  const namen = ['Eingang', 'Gerüstet', 'Im Lieferwagen', 'Ausgeliefert'];
-  info.textContent = o.t.map((v, i) => namen[i] + ': ' + (v ? datumZeit(v).join(' ') : '–')).join(' | ') + (o.fz ? ' | Fahrzeug ' + o.fz + (o.tour ? ', Tour ' + o.tour : '') : '');
-  inh.append(info);
-  const warte = document.createElement('div'); warte.className = 'd-leer'; warte.textContent = 'Lädt …'; inh.append(warte);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+  const links = el('div', 'd-links'), rechts = el('div', 'd-rechts'); inh.append(links, rechts);
+  // Stationen (senkrecht, wie im Status)
+  const st = el('div', 'd-card'); st.append(el('h3', 'd-h', 'Stationen'));
+  const namen = ['Bestellungseingang', 'Gerüstet', 'Im Lieferwagen', 'Ausgeliefert'];
+  o.t.forEach((v, i) => {
+    const z = el('div', 'd-st' + (v ? ' ja' : ''));
+    z.append(el('span', 'pkt' + (v ? ' ja' : ''), v ? '✓' : '✕'));
+    const tx = el('div'); tx.append(el('b', '', namen[i] + (i === 1 && o.teil ? ' (Teil)' : '')), el('small', '', v ? datumZeit(v).join(' ') + (o.von[i] ? ', ' + o.von[i] : '') : 'noch offen'));
+    z.append(tx); st.append(z);
+  });
+  if (o.fz) { const b = el('span', 'badge', 'Fahrzeug ' + o.fz + (o.tour ? ', Tour ' + o.tour : '')); const f = FZ_FARBEN[Number(o.fz) - 1]; if (f) b.style.background = f; st.append(b); }
+  links.append(st);
+  const warte = el('div', 'd-leer', 'Lädt …'); rechts.append(warte);
   $('detail').hidden = false; $('d-zu').focus();
   let d = detailCache.get(o.nr);
   if (!d || Date.now() - d.t > 60000) {
@@ -1067,37 +1103,36 @@ async function detailZeigen(o) {
     catch (e) { warte.textContent = 'Die Bestellung ist gerade nicht abrufbar. Bitte nochmals versuchen.'; return; }
   }
   const v = d.v;
-  if (!v.ok) { warte.textContent = v.fehler === 'Aktion' ? 'Der Statusdienst kennt diese Funktion noch nicht. Bitte den neuen Google-Code einspielen.' : 'Fehler: ' + v.fehler; return; }
+  if (!v.ok) { warte.className = 'd-leer fehler'; warte.textContent = v.fehler === 'Aktion' ? 'Der Statusdienst kennt diese Funktion noch nicht. Der neue Google-Code muss eingespielt und als «Neue Version» bereitgestellt werden.' : 'Fehler: ' + v.fehler; return; }
   if ($('d-nr').textContent !== 'Lieferschein ' + o.nr || $('detail').hidden) return;
   warte.remove();
   if (!v.gefunden) {
-    const l = document.createElement('div'); l.className = 'd-leer';
-    l.textContent = 'Für diesen Auftrag sind keine Artikel gespeichert. Das ist der Fall bei Aufträgen vor dieser Funktion oder bei Aufträgen, die ohne Scannen angelegt wurden.';
-    return inh.append(l);
+    return rechts.append(el('div', 'd-leer', 'Für diesen Auftrag sind keine Artikel gespeichert. Das ist der Fall bei Aufträgen vor dieser Funktion oder bei Aufträgen, die ohne Scannen angelegt wurden.'));
   }
-  const adr = [v.strasse, [v.plz, v.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  if (adr) {
-    const a = document.createElement('div'); a.className = 'd-adr'; a.append(adr + ' ');
-    const m = document.createElement('a'); m.textContent = 'In Karte öffnen'; m.target = '_blank'; m.rel = 'noopener';
-    m.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(adr); a.append(m); inh.append(a);
+  const adr = [v.strasse, [v.plz, v.ort].filter(Boolean).join(' ')].filter(Boolean);
+  if (adr.length) {
+    const c = el('div', 'd-card'); c.append(el('h3', 'd-h', 'Lieferadresse'));
+    adr.forEach(t => c.append(el('div', 'd-adr', t)));
+    const m = el('a', 'knopf d-karte', 'In Karte öffnen'); m.target = '_blank'; m.rel = 'noopener';
+    m.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(adr.join(', ')); c.append(m);
+    links.prepend(c);
   }
   const pos = v.pos || [], soll = pos.reduce((a, p) => a + p.soll, 0), ist = pos.reduce((a, p) => a + p.ist, 0), voll = pos.filter(p => p.ist >= p.soll).length;
-  const f = document.createElement('div'); f.className = 'd-fort';
-  f.textContent = o.t[1] ? (voll === pos.length ? 'Alles gerüstet (' + ist + ' von ' + soll + ' Stück)' : 'Gerüstet mit Lücken: ' + voll + ' von ' + pos.length + ' Positionen komplett (' + ist + ' von ' + soll + ' Stück)')
-    : 'Rüst-Fortschritt: ' + voll + ' von ' + pos.length + ' Positionen komplett (' + ist + ' von ' + soll + ' Stück)';
-  const bal = document.createElement('div'); bal.className = 'd-balken'; const bi = document.createElement('i'); bi.style.width = (soll ? Math.round(ist / soll * 100) : 0) + '%'; bal.append(bi); f.append(bal);
-  inh.append(f);
-  const tab = document.createElement('table'); tab.className = 'd-tab';
-  const th = document.createElement('tr'); ['Lagerort', 'Artikel', 'gerüstet'].forEach((t, i) => { const c = document.createElement('th'); c.textContent = t; if (i === 2) c.style.textAlign = 'right'; th.append(c); }); tab.append(th);
+  const fc = el('div', 'd-card'); fc.append(el('h3', 'd-h', 'Rüst-Fortschritt'));
+  const gross = el('div', 'd-gross', ist + ' von ' + soll + ' Stück'); fc.append(gross);
+  const bal = el('div', 'd-balken'), bi = el('i'); bi.style.width = (soll ? Math.round(ist / soll * 100) : 0) + '%'; bal.append(bi); fc.append(bal);
+  fc.append(el('div', 'd-klein', o.t[1] && voll < pos.length ? 'Mit Lücken gerüstet: ' + voll + ' von ' + pos.length + ' Positionen komplett' : voll === pos.length ? 'Alle ' + pos.length + ' Positionen komplett' : voll + ' von ' + pos.length + ' Positionen komplett'));
+  rechts.append(fc);
+  const tc = el('div', 'd-card'); tc.append(el('h3', 'd-h', 'Artikel (' + pos.length + ')'));
   pos.forEach(p => {
-    const tr = document.createElement('tr'); tr.className = p.ist >= p.soll ? 'voll' : (o.t[1] ? 'fehlt' : '');
-    const c1 = document.createElement('td'), sp = document.createElement('span'); sp.className = 'ort'; sp.textContent = p.ort; c1.append(sp);
-    const c2 = document.createElement('td'); c2.textContent = p.art; if (p.name) { const sm = document.createElement('small'); sm.textContent = p.name; c2.append(sm); }
-    const c3 = document.createElement('td'); c3.className = 'anz'; c3.textContent = (p.ist >= p.soll ? '✓ ' : '') + p.ist + ' / ' + p.soll;
-    tr.append(c1, c2, c3); tab.append(tr);
+    const voll1 = p.ist >= p.soll, r = el('div', 'd-art' + (voll1 ? ' voll' : (o.t[1] ? ' fehlt' : '')));
+    r.append(el('span', 'ort', p.ort));
+    const tx = el('div', 'd-an'); tx.append(el('b', '', p.art)); if (p.name) tx.append(el('small', '', p.name)); r.append(tx);
+    r.append(el('span', 'd-anz', (voll1 ? '✓ ' : '') + p.ist + ' / ' + p.soll));
+    tc.append(r);
   });
-  inh.append(tab);
-  if (v.archiv) { const l = document.createElement('div'); l.className = 'd-st'; l.textContent = 'Aus dem Archiv.'; inh.append(l); }
+  rechts.append(tc);
+  if (v.archiv) rechts.append(el('div', 'd-klein', 'Aus dem Archiv.'));
 }
 $('d-zu').onclick = detailZu;
 $('detail').onclick = e => { if (e.target === $('detail')) detailZu(); };
